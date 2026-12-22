@@ -22,7 +22,6 @@ import com.darsequran.academy.ui.manage.students.StudentAdminRoute
 import com.darsequran.academy.ui.manage.bookstore.BookOrdersAdminRoute
 import com.darsequran.academy.ui.manage.bookstore.BooksAdminRoute
 import com.darsequran.academy.ui.manage.bookstore.bookstoreAdminGraph
-import com.darsequran.academy.ui.manage.people.AuditLogRoute
 import com.darsequran.academy.ui.manage.people.CertificatesAdminRoute
 import com.darsequran.academy.ui.manage.people.EnrollmentsAdminRoute
 import com.darsequran.academy.ui.manage.people.InquiriesAdminRoute
@@ -82,7 +81,6 @@ val adminHrefRoutes: Map<String, Any> = mapOf(
     "/admin/certificates" to CertificatesAdminRoute,
     "/admin/review-approvals" to ReviewsAdminRoute,
     "/admin/contact-inquiries" to InquiriesAdminRoute,
-    "/admin/audit-log" to AuditLogRoute,
     "/admin/courses" to CoursesAdminRoute,
     "/admin/announcements" to AnnouncementsAdminRoute,
     "/admin/fatwa" to FatwaAdminRoute,

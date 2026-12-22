@@ -21,7 +21,7 @@ class DashboardLayoutTest {
                     DashboardLink("/admin/shipping-charges", "Shipping charges"),
                 ),
             ),
-            DashboardGroup("System Settings", listOf(DashboardLink("/admin/audit-log", "Audit log"))),
+            DashboardGroup("System Settings", listOf(DashboardLink("/admin/payment-settings", "Payment settings"))),
         ),
     )
 

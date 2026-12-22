@@ -344,25 +344,6 @@ fun BookOrderDetailScreen(id: String, onBack: () -> Unit) {
                     FieldRow("Total", rupees(o.totalAmountInrPaise), strong = true)
                 }
             }
-            item {
-                DetailCard("Timeline") {
-                    TimelineEntry("Order placed", null, null, o.createdAt)
-                    r.timeline.forEach { e -> TimelineEntry(e.label.ifBlank { e.action }, e.actorEmail, e.reason, e.createdAt) }
-                    if (r.timeline.isEmpty()) Text(
-                        "No admin actions recorded for this order yet. Status changes made before the audit log was introduced are not listed.",
-                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
         }
-    }
-}
-
-@Composable
-private fun TimelineEntry(title: String, actor: String?, reason: String?, at: String?) {
-    Column(Modifier.padding(start = 4.dp)) {
-        Text(title + (actor?.let { " by $it" } ?: ""), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-        if (!reason.isNullOrBlank()) Text("Reason: $reason", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(formatDateTime(at), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

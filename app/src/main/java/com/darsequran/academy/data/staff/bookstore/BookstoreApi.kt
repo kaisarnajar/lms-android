@@ -130,17 +130,7 @@ data class BookOrderDetail(
     val totalAmountInrPaise: Int = 0,
 )
 
-@Serializable
-data class BookOrderEvent(
-    val id: String,
-    val action: String = "",
-    val label: String = "",
-    val actorEmail: String? = null,
-    val reason: String? = null,
-    val createdAt: String? = null,
-)
-
-@Serializable data class BookOrderResponse(val order: BookOrderDetail, val timeline: List<BookOrderEvent> = emptyList())
+@Serializable data class BookOrderResponse(val order: BookOrderDetail)
 
 interface BookstoreAdminApi {
     @GET("admin/bookstore")

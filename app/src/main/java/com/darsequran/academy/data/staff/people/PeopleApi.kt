@@ -3,7 +3,6 @@ package com.darsequran.academy.data.staff.people
 import com.darsequran.academy.data.remote.Paged
 import com.darsequran.academy.data.staff.ActionResponse
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.JsonElement
 import okhttp3.MultipartBody
 import okhttp3.ResponseBody
 import retrofit2.http.DELETE
@@ -203,33 +202,4 @@ interface ContactInquiriesApi {
     @GET("admin/contact-inquiries/{id}") suspend fun get(@Path("id") id: String): ContactInquiryResponse
     @Multipart @POST("admin/contact-inquiries/{id}/reply") suspend fun reply(@Path("id") id: String, @Part parts: List<MultipartBody.Part>): ActionResponse
     @DELETE("admin/contact-inquiries/{id}") suspend fun delete(@Path("id") id: String): ActionResponse
-}
-
-// --------------------------------------------------------------- audit log
-
-@Serializable
-data class AuditEntry(
-    val id: String,
-    val createdAt: String? = null,
-    val actor: String = "system",
-    val action: String = "",
-    val entity: String = "",
-    val entityId: String? = null,
-    val reason: String? = null,
-    val before: JsonElement? = null,
-    val after: JsonElement? = null,
-)
-
-@Serializable data class AuditEntities(val entities: List<String> = emptyList())
-
-interface AuditLogApi {
-    @GET("admin/audit-log")
-    suspend fun list(
-        @Query("page") page: Int,
-        @Query("entity") entity: String?,
-        @Query("entityId") entityId: String?,
-        @Query("actor") actor: String?,
-    ): Paged<AuditEntry>
-
-    @GET("admin/audit-log") suspend fun entities(@Query("pageSize") pageSize: Int = 1): AuditEntities
 }

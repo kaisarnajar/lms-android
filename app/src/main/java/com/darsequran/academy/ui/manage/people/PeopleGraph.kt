@@ -32,9 +32,6 @@ import kotlinx.serialization.Serializable
 @Serializable data class InquiryAdminRoute(val id: String)
 @Serializable data class InquiryReplyRoute(val id: String)
 
-// Audit log
-@Serializable data object AuditLogRoute
-
 fun NavGraphBuilder.peopleGraph(nav: NavHostController) {
     composable<TeachersAdminRoute> {
         TeachersListScreen(nav::popBackStack, onOpen = { nav.navigate(TeacherAdminRoute(it)) }, onAdd = { nav.navigate(TeacherFormRoute()) })
@@ -83,6 +80,4 @@ fun NavGraphBuilder.peopleGraph(nav: NavHostController) {
         InquiryDetailScreen(id, nav::popBackStack, onReply = { nav.navigate(InquiryReplyRoute(id)) })
     }
     composable<InquiryReplyRoute> { InquiryReplyScreen(it.toRoute<InquiryReplyRoute>().id, nav::popBackStack) }
-
-    composable<AuditLogRoute> { AuditLogScreen(nav::popBackStack) }
 }
