@@ -229,7 +229,9 @@ fun CourseCard(course: Course, onClick: () -> Unit) {
             Row(Modifier.padding(horizontal = 16.dp).fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
                 Overline(course.category.ifBlank { "Course" }, color = Brand.goldSoft)
                 Spacer(Modifier.weight(1f))
-                if (course.level.isNotBlank()) Text(course.level, style = MaterialTheme.typography.labelMedium, color = Brand.mint)
+                if (course.level.isNotBlank()) {
+                    Text(course.level, style = MaterialTheme.typography.labelMedium, color = Brand.onHeroMuted)
+                }
             }
         }
         Column(Modifier.padding(16.dp)) {

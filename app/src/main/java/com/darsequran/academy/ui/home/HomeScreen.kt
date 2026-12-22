@@ -347,7 +347,7 @@ private fun HomeHero(session: Session?, unread: Int, inspiration: Inspiration?, 
                 Image(painterResource(R.drawable.logo), "Darse Quran Academy", Modifier.size(40.dp).clip(CircleShape).background(Color.White))
                 Spacer(Modifier.width(12.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Assalamu alaikum", style = MaterialTheme.typography.bodySmall, color = Brand.mint)
+                    Text("Assalamu alaikum", style = MaterialTheme.typography.bodySmall, color = Brand.onHeroMuted)
                     Text(
                         session?.user?.name?.split(" ")?.firstOrNull() ?: "Darse Quran Academy",
                         style = MaterialTheme.typography.titleLarge,
@@ -358,7 +358,7 @@ private fun HomeHero(session: Session?, unread: Int, inspiration: Inspiration?, 
                 }
                 if (session != null) {
                     IconButton(onClick = onNotifications) {
-                        BadgedBox(badge = { if (unread > 0) Badge(containerColor = Brand.goldSoft, contentColor = Color.Black) { Text(if (unread > 9) "9+" else "$unread") } }) {
+                        BadgedBox(badge = { if (unread > 0) Badge(containerColor = Brand.goldSoft, contentColor = Brand.onGold) { Text(if (unread > 9) "9+" else "$unread") } }) {
                             Icon(Icons.Rounded.Notifications, "Notifications", tint = Brand.onHero)
                         }
                     }
@@ -491,7 +491,7 @@ fun CourseTile(course: Course, onClick: () -> Unit) {
             Column(Modifier.padding(14.dp)) {
                 Overline(course.category.ifBlank { "Course" }, color = Brand.goldSoft)
                 Spacer(Modifier.height(4.dp))
-                Text(course.level, style = MaterialTheme.typography.labelMedium, color = Brand.mint)
+                Text(course.level, style = MaterialTheme.typography.labelMedium, color = Brand.onHeroMuted)
             }
         }
         Column(Modifier.padding(14.dp)) {

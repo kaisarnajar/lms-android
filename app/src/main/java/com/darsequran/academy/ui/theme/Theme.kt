@@ -24,15 +24,27 @@ import androidx.core.graphics.drawable.toDrawable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
-/** Brand colours outside the Material roles: gold accents, the hero green, status tones. */
+/** Brand colours outside the Material roles: emerald surfaces, gold accents, status tones (app/globals.css). */
 @Immutable
 data class BrandColors(
+    /** Gold for text and icons on light surfaces (`--gold`). */
     val gold: Color,
-    val goldSoft: Color,
-    val hero: Color,
-    val heroDeep: Color,
-    val onHero: Color,
-    val mint: Color,
+    /** Decorative gold and gold buttons on emerald (`--gold-bright`). */
+    val goldSoft: Color = Color(0xFFD8AE45),
+    /** Gold text on emerald (`--gold-light`). */
+    val goldLight: Color = Color(0xFFE7C76A),
+    /** Text on a gold surface: the deep emerald. */
+    val onGold: Color = Color(0xFF073D2D),
+    /** The hero gradient, corner to corner: [hero], [heroMid], [heroDeep]. The same in both colour schemes. */
+    val hero: Color = Color(0xFF073D2D),
+    val heroMid: Color = Color(0xFF0A4936),
+    val heroDeep: Color = Color(0xFF042A1F),
+    val onHero: Color = Color.White,
+    /** Secondary text on the hero (`text-white/75`). */
+    val onHeroMuted: Color = Color.White.copy(alpha = 0.75f),
+    /** The solid gold button (`btn-gold-solid`), and the text on it. */
+    val goldSolid: Color,
+    val onGoldSolid: Color,
     val success: Color,
     val successContainer: Color,
     val warning: Color,
@@ -42,128 +54,119 @@ data class BrandColors(
     val danger: Color,
     val dangerContainer: Color,
     val outlineSoft: Color,
-    /** Call-to-action buttons: the website's gold (--primary), with dark text so the label stays readable (AA). */
-    val cta: Color = Color(0xFFD4A017),
-    val onCta: Color = Color(0xFF1A1A1A),
+    /** Call-to-action buttons: solid emerald with white text (`--primary-solid`), the same in both schemes. */
+    val cta: Color = Color(0xFF0A4936),
+    val onCta: Color = Color.White,
 )
 
 private val LightBrand = BrandColors(
-    gold = Color(0xFF9A7B0A),
-    goldSoft = Color(0xFFD4AF37),
-    // The website's PageHero gradient (#003527 → #002117).
-    hero = Color(0xFF003527),
-    heroDeep = Color(0xFF002117),
-    onHero = Color.White,
-    mint = Color(0xFF7FD1AE),
-    success = Color(0xFF1E6B47),
-    successContainer = Color(0xFFDDF2E6),
-    warning = Color(0xFF8A5A00),
-    warningContainer = Color(0xFFFCEFCF),
-    // The website's info tone is violet (violet-900 on violet-100).
+    gold = Color(0xFF96700F),
+    goldSolid = Color(0xFF96700F),
+    onGoldSolid = Color.White,
+    success = Color(0xFF064E3B),
+    successContainer = Color(0xFFD1FAE5),
+    warning = Color(0xFF78350F),
+    warningContainer = Color(0xFFFEF3C7), // the website's #fffbeb is lost on the app's ivory cards
+    // The website's info tone is violet.
     info = Color(0xFF4C1D95),
     infoContainer = Color(0xFFEDE9FE),
-    danger = Color(0xFFB3261E),
-    dangerContainer = Color(0xFFFBE3E1),
-    outlineSoft = Color(0xFFE7E2D6),
+    danger = Color(0xFF7F1D1D),
+    dangerContainer = Color(0xFFFEE2E2),
+    outlineSoft = Color(0xFFE2DAC6),
 )
 
 private val DarkBrand = BrandColors(
-    gold = Color(0xFFE9C349),
-    goldSoft = Color(0xFFD4AF37),
-    hero = Color(0xFF0C3326),
-    heroDeep = Color(0xFF04170F),
-    onHero = Color(0xFFF3F1EA),
-    mint = Color(0xFF8FD5B6),
-    success = Color(0xFF8FD5B6),
-    successContainer = Color(0xFF173A2B),
-    warning = Color(0xFFF2C46D),
-    warningContainer = Color(0xFF3D2E0C),
-    info = Color(0xFFC4B5FD),
+    gold = Color(0xFFE2BD58),
+    goldSolid = Color(0xFFE2BD58),
+    onGoldSolid = Color(0xFF073D2D),
+    success = Color(0xFFD1FAE5),
+    successContainer = Color(0xFF064E3B),
+    warning = Color(0xFFFEF3C7),
+    warningContainer = Color(0xFF451A03),
+    info = Color(0xFFEDE9FE),
     infoContainer = Color(0xFF2E1065),
-    danger = Color(0xFFF2B8B5),
-    dangerContainer = Color(0xFF4A1816),
-    outlineSoft = Color(0xFF29322E),
+    danger = Color(0xFFFEE2E2),
+    dangerContainer = Color(0xFF450A0A),
+    outlineSoft = Color(0xFF30463A),
 )
 
+/** The website's light tokens: ivory paper, warm cards, emerald and gold. */
 private val LightScheme = lightColorScheme(
-    primary = Color(0xFF0F3D2E),
+    primary = Color(0xFF0A4936),
     onPrimary = Color.White,
-    primaryContainer = Color(0xFFD3EFE1),
-    onPrimaryContainer = Color(0xFF002116),
-    secondary = Color(0xFF9A7B0A),
+    primaryContainer = Color(0xFFF1EAD8), // --accent-muted, with emerald text
+    onPrimaryContainer = Color(0xFF0A4936),
+    secondary = Color(0xFF96700F),
     onSecondary = Color.White,
-    secondaryContainer = Color(0xFFF8EBC0),
-    onSecondaryContainer = Color(0xFF2E2400),
-    tertiary = Color(0xFF3B6658),
+    secondaryContainer = Color(0xFFF1EAD8),
+    onSecondaryContainer = Color(0xFF765508),
+    tertiary = Color(0xFF11634B),
     onTertiary = Color.White,
-    tertiaryContainer = Color(0xFFBDEBDA),
-    onTertiaryContainer = Color(0xFF002019),
-    background = Color(0xFFFBF9F4),
-    onBackground = Color(0xFF1B1C19),
-    surface = Color(0xFFFBF9F4),
-    onSurface = Color(0xFF1B1C19),
-    surfaceVariant = Color(0xFFE5E3DA),
-    onSurfaceVariant = Color(0xFF5B5E57),
-    surfaceContainerLowest = Color.White,
-    surfaceContainerLow = Color(0xFFF7F4EC),
-    surfaceContainer = Color(0xFFF2EFE7),
-    surfaceContainerHigh = Color(0xFFECE9E0),
-    surfaceContainerHighest = Color(0xFFE6E3DA),
-    outline = Color(0xFF8A8D85),
-    outlineVariant = Color(0xFFDDD9CD),
+    tertiaryContainer = Color(0xFFD1FAE5),
+    onTertiaryContainer = Color(0xFF064E3B),
+    background = Color(0xFFF7F4EC),
+    onBackground = Color(0xFF18251F),
+    surface = Color(0xFFF7F4EC),
+    onSurface = Color(0xFF18251F),
+    surfaceVariant = Color(0xFFEBE5D6),
+    onSurfaceVariant = Color(0xFF59665F),
+    surfaceContainerLowest = Color(0xFFFFFDF8), // --surface: cards and fields
+    surfaceContainerLow = Color(0xFFFBF8F0),
+    surfaceContainer = Color(0xFFF4F0E5), // --surface-muted
+    surfaceContainerHigh = Color(0xFFF1EAD8),
+    surfaceContainerHighest = Color(0xFFEBE5D6),
+    outline = Color(0xFFB5AA8E), // the website's --input-border, darker so fields keep a visible edge
+    outlineVariant = Color(0xFFE2DAC6),
     error = Color(0xFFB3261E),
     onError = Color.White,
-    errorContainer = Color(0xFFFBE3E1),
-    onErrorContainer = Color(0xFF410E0B),
-    inverseSurface = Color(0xFF2F312D),
-    inverseOnSurface = Color(0xFFF2F0E9),
-    inversePrimary = Color(0xFF8FD5B6),
+    errorContainer = Color(0xFFFEE2E2),
+    onErrorContainer = Color(0xFF7F1D1D),
+    inverseSurface = Color(0xFF14221B),
+    inverseOnSurface = Color(0xFFEDF3EE),
+    inversePrimary = Color(0xFFB7D9C8),
 )
 
 private val DarkScheme = darkColorScheme(
-    primary = Color(0xFF8FD5B6),
-    onPrimary = Color(0xFF00382A),
-    primaryContainer = Color(0xFF0F4D38),
-    onPrimaryContainer = Color(0xFFABF2D1),
-    secondary = Color(0xFFE9C349),
-    onSecondary = Color(0xFF3C2F00),
-    secondaryContainer = Color(0xFF544200),
-    onSecondaryContainer = Color(0xFFFFE08A),
-    tertiary = Color(0xFFA1CFBF),
-    onTertiary = Color(0xFF05372B),
-    tertiaryContainer = Color(0xFF234E41),
-    onTertiaryContainer = Color(0xFFBDEBDA),
-    background = Color(0xFF0E1412),
-    onBackground = Color(0xFFE2E3DE),
-    surface = Color(0xFF0E1412),
-    onSurface = Color(0xFFE2E3DE),
-    surfaceVariant = Color(0xFF3F4943),
-    onSurfaceVariant = Color(0xFFBFC9C2),
-    surfaceContainerLowest = Color(0xFF090E0C),
-    surfaceContainerLow = Color(0xFF141A18),
-    surfaceContainer = Color(0xFF1A211E),
-    surfaceContainerHigh = Color(0xFF242B28),
-    surfaceContainerHighest = Color(0xFF2F3633),
-    outline = Color(0xFF89938D),
-    outlineVariant = Color(0xFF3F4943),
+    primary = Color(0xFFB7D9C8),
+    onPrimary = Color(0xFF073D2D),
+    primaryContainer = Color(0xFF292515),
+    onPrimaryContainer = Color(0xFFB7D9C8),
+    secondary = Color(0xFFE2BD58),
+    onSecondary = Color(0xFF073D2D),
+    secondaryContainer = Color(0xFF292515),
+    onSecondaryContainer = Color(0xFFF0D587),
+    tertiary = Color(0xFFD3E9DD),
+    onTertiary = Color(0xFF073D2D),
+    tertiaryContainer = Color(0xFF064E3B),
+    onTertiaryContainer = Color(0xFFD1FAE5),
+    background = Color(0xFF0D1713),
+    onBackground = Color(0xFFEDF3EE),
+    surface = Color(0xFF0D1713),
+    onSurface = Color(0xFFEDF3EE),
+    surfaceVariant = Color(0xFF24382E),
+    onSurfaceVariant = Color(0xFFAAB8B0),
+    surfaceContainerLowest = Color(0xFF14221B),
+    surfaceContainerLow = Color(0xFF14221B),
+    surfaceContainer = Color(0xFF1A2A22),
+    surfaceContainerHigh = Color(0xFF1F3228),
+    surfaceContainerHighest = Color(0xFF24382E),
+    outline = Color(0xFF5A7265),
+    outlineVariant = Color(0xFF30463A),
     error = Color(0xFFF2B8B5),
     onError = Color(0xFF601410),
-    errorContainer = Color(0xFF8C1D18),
-    onErrorContainer = Color(0xFFF9DEDC),
-    inverseSurface = Color(0xFFE2E3DE),
-    inverseOnSurface = Color(0xFF2F312D),
-    inversePrimary = Color(0xFF0F3D2E),
+    errorContainer = Color(0xFF450A0A),
+    onErrorContainer = Color(0xFFFEE2E2),
+    inverseSurface = Color(0xFFEDF3EE),
+    inverseOnSurface = Color(0xFF14221B),
+    inversePrimary = Color(0xFF0A4936),
 )
 
-/**
- * Corners close to the website's: inputs and buttons 8dp (the website's rounded-md is 6px), cards 12dp (the website's
- * cards are 8px with a soft shadow), sheets and dialogs 16dp.
- */
+/** The website's corners: fields 10dp, buttons 8dp (rounded-lg), cards 14dp (--radius-card), dialogs 16dp. */
 val AcademyShapes = Shapes(
-    extraSmall = RoundedCornerShape(6.dp),
+    extraSmall = RoundedCornerShape(10.dp),
     small = RoundedCornerShape(8.dp),
     medium = RoundedCornerShape(8.dp),
-    large = RoundedCornerShape(12.dp),
+    large = RoundedCornerShape(14.dp),
     extraLarge = RoundedCornerShape(16.dp),
 )
 

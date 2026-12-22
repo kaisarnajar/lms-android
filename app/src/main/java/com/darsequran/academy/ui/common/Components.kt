@@ -473,9 +473,13 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
     }
 }
 
-/** The website's primary button: gold with dark text. */
+/** The website's primary button: solid emerald with white text. */
 @Composable
 fun ctaButtonColors() = ButtonDefaults.buttonColors(containerColor = Brand.cta, contentColor = Brand.onCta)
+
+/** The gold button on an emerald hero (`bg-gold-bright`, deep emerald text). */
+@Composable
+fun heroButtonColors() = ButtonDefaults.buttonColors(containerColor = Brand.goldSoft, contentColor = Brand.onGold)
 
 @Composable
 fun SecondaryButton(

@@ -110,6 +110,7 @@ import com.darsequran.academy.ui.common.Banner
 import com.darsequran.academy.ui.common.EmptyState
 import com.darsequran.academy.ui.common.ErrorState
 import com.darsequran.academy.ui.common.HeroBox
+import com.darsequran.academy.ui.common.heroButtonColors
 import com.darsequran.academy.ui.common.Load
 import com.darsequran.academy.ui.common.LoadContent
 import com.darsequran.academy.ui.common.LoadingBox
@@ -211,7 +212,7 @@ fun AccountScreen(
                         Text("Sign in to apply for courses, pay fees and follow your progress.", style = MaterialTheme.typography.bodyMedium, color = Brand.onHero.copy(alpha = 0.85f))
                         Spacer(Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            androidx.compose.material3.Button(onSignIn, colors = androidx.compose.material3.ButtonDefaults.buttonColors(containerColor = Brand.goldSoft, contentColor = Color.Black)) { Text("Sign in") }
+                            androidx.compose.material3.Button(onSignIn, colors = heroButtonColors()) { Text("Sign in") }
                             androidx.compose.material3.OutlinedButton(onRegister) { Text("Create account", color = Brand.onHero) }
                         }
                     } else {
