@@ -61,57 +61,55 @@ on detail screens so content gets the full height.
 
 ### Colour
 
-Built as a Material 3 colour scheme from the website's palette.
+Built as a Material 3 colour scheme from the website's palette (`app/globals.css`,
+the December 2026 redesign). The values live in `ui/theme/Theme.kt`.
 
 | Role | Light | Dark | Source |
 |---|---|---|---|
-| primary | `#0F3D2E` deep green | `#8FD5B6` mint | website `--color-brand-primary`, the hero |
-| onPrimary | white | `#00382A` | |
-| primaryContainer | `#D3EFE1` | `#0F4D38` | |
-| secondary (accent) | `#9A7B0A` gold (AA on white) | `#E9C349` | website `--color-brand-gold` |
-| secondaryContainer | `#F8EBC0` | `#544200` | |
-| background / surface | `#FBF9F4` warm paper | `#0E1412` | website `--color-surface-cream` |
-| call to action (`Brand.cta`) | `#D4A017` gold, text `#1A1A1A` | same | website `--primary` |
-| hero gradient | `#003527` → `#002117` | `#0C3326` → `#04170F` | website PageHero |
-| surfaceContainer | `#F2EFE7` | `#1A211E` | |
-| error | `#B3261E` | `#F2B8B5` | M3 default |
+| primary, call to action | `#0A4936` emerald | `#B7D9C8` (buttons stay emerald) | `--primary-solid` |
+| primaryContainer | `#F1EAD8` ivory, emerald text | see `Theme.kt` | `--accent-muted` |
+| secondary (accent), `Brand.gold` | `#96700F` gold | `#E2BD58` | `--gold` |
+| background / surface | `#F7F4EC` ivory | see `Theme.kt` | `--background` |
+| cards and fields | `#FFFDF8` | see `Theme.kt` | `--surface` |
+| hero | `#0A4936` → `#073D2D` → `#042A1F` | same | website PageHero |
+| gold on the hero | `#E7C76A` text, `#D8AE45` buttons | same | `--gold-bright` |
+| hairlines | `#E2DAC6` | `#30463A` | `--border` |
 
-Primary buttons are **gold with dark text**, like the website's `bg-primary`
-buttons (white on gold fails contrast; `#1A1A1A` on gold is about 7.6:1). Gold
-**text** stays the darker `#9A7B0A` (AA on white): the accent word of section
-titles, prices, small caps. Links and the rest of the Material scheme stay
-green.
+Primary buttons are **solid emerald with white text**. Gold buttons
+(`heroButtonColors`) are only for emerald heroes; `GoldOutlineButton` is the
+quieter second action. `FixedColors` holds the few colours that do not change
+with the scheme (the hero's ivory card, course pictures, WhatsApp's green).
 
 ### Type
 
 | Use | Face | Why |
 |---|---|---|
-| Hero and page titles (display, headlineLarge/Medium) | **Source Serif 4** (semibold) | the website's PageHero title |
-| Section and card headings (headlineSmall, titleLarge and below) | **Poppins** semibold | the website's `font-serif` maps to Poppins bold |
-| Section headers | Poppins, uppercase, 0.06em, last word gold | the website's SplitSectionTitle |
+| Headings and card titles | **Source Serif 4** (semibold) | the website's headings |
+| Section headers | small gold capitals over a serif title, last word gold | the website's `section-kicker` and SplitSectionTitle |
 | Body / UI | **Poppins** | the website's body face |
-| Arabic (verses, hadith, Urdu titles) | **Amiri** | the website's Arabic face; classical Naskh, excellent diacritics |
+| Arabic (verses, hadith, Urdu titles) | **Amiri** | classical Naskh, excellent diacritics |
 
 Fonts are bundled in `res/font` (see FONTS.md). Poppins Bold is not bundled,
 so bold maps to SemiBold.
 
 ### Shape, space, elevation
 
-- Corner radius: 12dp cards, 8dp inputs and full-width buttons, 16dp sheets
-  and dialogs, full-round chips (close to the website's 8px cards and 6px
-  buttons).
+- Corner radius: 14dp cards, 10dp and 8dp for inputs and buttons, 16dp sheets
+  and dialogs, full-round chips and filter pills.
 - 4dp spacing grid; screen padding 20dp; card padding 16dp.
-- Cards on `surfaceContainerLowest` (white) with a hairline outline and a soft
-  shadow, like the website's `card-elevated`.
+- Cards on `surfaceContainerLowest` (warm white) with a hairline outline and a soft
+  shadow, like the website's `surface-card`.
 
 ### Signature elements
 
-- **Green hero header** on Home and course detail: deep green with a subtle
-  geometric pattern, white serif title, a short gold rule. This mirrors the
-  website's page heroes.
-- **Inspiration card**: cream card, thin gold border, the Arabic text centred in
-  Amiri at 26sp with generous line height, the translation below in italic
-  serif, reference in gold small caps.
+- **Emerald hero** on Home, course detail, Account and sign-in: a faint pattern
+  of crosses, a gold kicker, a white serif title and a gold hairline at its foot.
+- **Daily wisdom** card: a gold band along the top, the Arabic centred with
+  generous line height, a line-diamond-line divider, the translation in serif,
+  the reference in small capitals.
+- **Course pictures** (`CourseThumbnail`): the category's icon in a ring, lit from
+  behind on a dark ground.
+- **WhatsApp button** floating on Home, as on every page of the website.
 - **Status chips**, worded and coloured as on the website: pending (amber),
   approved and completed (green), active and info (violet), rejected or
   declined (red), always with a text label as well as colour.
@@ -122,19 +120,22 @@ so bold maps to SemiBold.
 1. Top bar: logo mark + "Assalamu alaikum, *Name*", bell with badge.
 2. **Action cards**, only when relevant: "Your March fee is due — Pay ₹349",
    "Payment under review", "Complete your profile to enrol", "Verify your e-mail".
-3. **Daily inspiration** card.
-4. **My courses**: horizontal cards with course title, teacher, roll number, a
+3. **My courses**: horizontal cards with course title, teacher, roll number, a
    status chip; tapping opens the course.
-5. **Announcements** from the academy (horizontal).
-6. **Featured courses**, **From the blog**, **Recent fatwas**, **Books**.
+4. The website's homepage, in its order: **Daily wisdom**, **Our Courses**,
+   **Academy Announcements**, **Latest Articles**, **Study Materials**,
+   **Recommended Books**, **Fatwa Section** (with "Ask a question") and **What our
+   students say**.
 
-Guests see the same screen without 2 and 4, and a gentle "Join the academy"
-card instead.
+Guests see the website's hero instead of 2 and 3, and the sections that introduce
+the academy: **Our Excellence**, **About us**, **5+ years of experience** and
+**What you'll learn**. Signed-in students know the academy, so those are left out.
 
 ### Course detail
-Collapsing green header (category, title, level chip), then teacher card,
-schedule (start date, duration), fees (enrollment, course fee per period),
-description. A **sticky bottom bar** shows the single next action for this user:
+Emerald header (category, title, level chip), then the course picture, **Key
+facts** (start, duration, level, fees, class format and size, languages,
+certificate, teacher), **About this course**, **Your teacher** and **Fees and
+enrollment**. A **sticky bottom bar** shows the single next action for this user:
 *Sign in to apply · Apply · Pay enrollment fee · Payment under review · Request
 declined — apply again · Open course*.
 
@@ -165,11 +166,12 @@ then the same UPI pay step as fees.
 Profile header (photo, name, registration number, e-mail), then grouped lists:
 *My learning* (payments & receipts, waiver requests, reviews), *Bookstore*
 (orders), *Settings* (edit profile, change password, theme), *Academy* (contact,
-about, privacy, terms), *Danger zone* (sign out, delete account).
+about, questions & answers, privacy, terms), *Danger zone* (sign out, delete account).
 
 ### Readers
 Blog post and fatwa answer render the sanitised HTML in native text with the
-serif face; images in a gallery; blog likes and comments at the end.
+serif face; images in a gallery. A fatwa shows the question and, with a gold edge,
+the answer on separate cards.
 
 ## 6. Architecture
 
