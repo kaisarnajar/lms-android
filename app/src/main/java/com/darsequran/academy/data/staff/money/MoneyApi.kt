@@ -391,6 +391,10 @@ interface MoneyApi {
     @Multipart @POST("admin/coupons")
     suspend fun createCoupon(@Part parts: List<MultipartBody.Part>): ActionResponse
 
+    /** A coupon for one student, without a waiver request; the student is e-mailed and notified. */
+    @Multipart @POST("admin/coupons/special")
+    suspend fun createSpecialCoupon(@Part parts: List<MultipartBody.Part>): ActionResponse
+
     @Multipart @PATCH("admin/coupons/{id}")
     suspend fun updateCoupon(@Path("id") id: String, @Part parts: List<MultipartBody.Part>): ActionResponse
 

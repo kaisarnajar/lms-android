@@ -35,6 +35,8 @@ data class CouponFormRoute(
     val isActive: Boolean = true,
 )
 
+/** A new coupon for one student. */
+@Serializable data object SpecialCouponRoute
 
 fun NavGraphBuilder.moneyGraph(nav: NavHostController) {
     val openReceipt: (String) -> Unit = { nav.navigate(ReceiptRoute(it)) }
@@ -55,7 +57,15 @@ fun NavGraphBuilder.moneyGraph(nav: NavHostController) {
     composable<TransactionsRoute> { TransactionsScreen(it.toRoute<TransactionsRoute>().expense, nav::popBackStack) }
     composable<PaymentSettingsRoute> { PaymentSettingsScreen(nav::popBackStack) }
     composable<ShippingChargesRoute> { ShippingChargesScreen(nav::popBackStack) }
-    composable<CouponsRoute> { CouponsScreen(nav::popBackStack, onEdit = { nav.navigate(it) }, onFinance = { nav.navigate(WaiverFinanceRoute) }) }
+    composable<CouponsRoute> {
+        CouponsScreen(
+            nav::popBackStack,
+            onEdit = { nav.navigate(it) },
+            onNewSpecial = { nav.navigate(SpecialCouponRoute) },
+            onFinance = { nav.navigate(WaiverFinanceRoute) },
+        )
+    }
     composable<CouponFormRoute> { CouponFormScreen(it.toRoute<CouponFormRoute>(), nav::popBackStack) }
+    composable<SpecialCouponRoute> { SpecialCouponScreen(nav::popBackStack) }
     composable<WaiverFinanceRoute> { WaiverFinanceScreen(nav::popBackStack, openReceipt) }
 }

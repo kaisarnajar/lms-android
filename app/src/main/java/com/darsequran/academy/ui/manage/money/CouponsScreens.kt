@@ -60,7 +60,6 @@ import com.darsequran.academy.ui.manage.common.FormDateField
 import com.darsequran.academy.ui.manage.common.FormDropdown
 import com.darsequran.academy.ui.manage.common.FormNumberField
 import com.darsequran.academy.ui.manage.common.FormScreen
-import com.darsequran.academy.ui.manage.common.FormTextField
 import com.darsequran.academy.ui.manage.common.ManageScaffold
 import com.darsequran.academy.ui.manage.common.dateOnly
 import com.darsequran.academy.ui.manage.common.rememberActionRunner
@@ -74,12 +73,21 @@ private val couponTabs = listOf(
     FilterOption("default", "Default Coupons"),
 )
 
-private val applyToOptions = listOf("BOTH" to "Both Enrollment & Course Fees", "ENROLLMENT" to "Enrollment Fee Only", "COURSE" to "Course Fee Only")
+internal val applyToOptions = listOf(
+    "BOTH" to "Both Enrollment & Course Fees",
+    "ENROLLMENT" to "Enrollment Fee Only",
+    "COURSE" to "Course Fee Only",
+)
 private val genderOptions = listOf("" to "All Genders", "MALE" to "Male", "FEMALE" to "Female")
 
 /** /admin/coupons: fee-waiver requests (approve, reject, delete) and the special and default coupons. */
 @Composable
-fun CouponsScreen(onBack: () -> Unit, onEdit: (CouponFormRoute) -> Unit, onFinance: () -> Unit) {
+fun CouponsScreen(
+    onBack: () -> Unit,
+    onEdit: (CouponFormRoute) -> Unit,
+    onNewSpecial: () -> Unit,
+    onFinance: () -> Unit,
+) {
     var tab by rememberSaveable { mutableStateOf<String?>(null) }
     val requests = rememberPaged("money-waiver-requests") { page, _, status -> service<MoneyApi>().waiverRequests(page, status) }
     val coupons = rememberPaged("money-coupons") { page, _, type ->
@@ -94,7 +102,11 @@ fun CouponsScreen(onBack: () -> Unit, onEdit: (CouponFormRoute) -> Unit, onFinan
     ManageScaffold(
         "Fee waivers & coupons", onBack, runner.snackbar,
         actions = { IconButton(onClick = onFinance) { Icon(Icons.Rounded.Insights, "Fee waiver finance") } },
-        fab = if (tab == "default") ({ AddFab("New coupon", { onEdit(CouponFormRoute()) }) }) else null,
+        fab = when (tab) {
+            "default" -> ({ AddFab("New coupon", { onEdit(CouponFormRoute()) }) })
+            "special" -> ({ AddFab("New special coupon", onNewSpecial) })
+            else -> null
+        },
     ) { padding ->
         val header: androidx.compose.foundation.lazy.LazyListScope.() -> Unit = {
             item {
@@ -263,7 +275,7 @@ fun CouponFormScreen(route: CouponFormRoute, onBack: () -> Unit) {
         },
     ) {
         if (special) Text("This coupon belongs to one student's approved waiver: only the discount, validity and active state can change.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        else FormTextField("Code", code, { code = it.uppercase() }, capitalization = androidx.compose.ui.text.input.KeyboardCapitalization.Characters)
+        else CouponCodeField(code, COUPON_CODE_MAX, prefix = "") { code = it }
         FormNumberField("Discount percentage (%)", percentage, { percentage = it.take(3) })
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             FormDateField("Valid from", validFrom, { validFrom = it }, Modifier.weight(1f))

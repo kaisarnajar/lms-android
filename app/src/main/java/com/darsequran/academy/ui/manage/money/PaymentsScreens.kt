@@ -150,7 +150,7 @@ fun SubmissionCard(row: MoneyRow, runner: ActionRunner, onOpenReceipt: (String) 
     }
     if (voiding) TextInputDialog(
         "Void this payment?", "Reason for voiding", "Void",
-        message = "The payment record is kept on record but no longer counts as income.",
+        message = "The payment stays on record but no longer counts as income.",
         required = true, destructive = true,
         onConfirm = { reason -> runner.run({ service<MoneyApi>().voidPayment(row.id, reasonForm(reason)) }, success = "Payment voided.") { onChanged() } },
         onDismiss = { voiding = false },
