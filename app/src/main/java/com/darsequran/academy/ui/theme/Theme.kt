@@ -225,3 +225,14 @@ fun HeroUnderStatusBar() {
         onDispose { heroes.count-- }
     }
 }
+
+/** Colours that are the same in both schemes: the hero's ivory card, the experience band and WhatsApp's green. */
+object FixedColors {
+    val ivory = Color(0xFFFFFDF8)
+    val ivoryTile = Color(0xFFF1EAD8)
+    val onIvory = Color(0xFF18251F)
+    val onIvoryMuted = Color(0xFF59665F)
+    val ivoryGold = Color(0xFF96700F)
+    val bandEdge = Color(0xFFB78A2A)
+    val whatsApp = Color(0xFF25D366)
+}
