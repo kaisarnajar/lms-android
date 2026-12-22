@@ -8,7 +8,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Edit
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +32,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.darsequran.academy.data.staff.content.ContentApi
 import com.darsequran.academy.data.staff.content.InspirationDto
 import com.darsequran.academy.data.staff.formOf
+import com.darsequran.academy.ui.common.FilterPill
 import com.darsequran.academy.ui.common.AppCard
 import com.darsequran.academy.ui.common.ArabicText
 import com.darsequran.academy.ui.common.Load
@@ -194,7 +194,7 @@ fun InspirationFormScreen(id: String?, onBack: () -> Unit) {
         )
         Text("Type", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            kinds.forEach { (value, label) -> FilterChip(selected = kind == value, onClick = { kind = value }, label = { Text(label) }) }
+            kinds.forEach { (value, label) -> FilterPill(label, kind == value) { kind = value } }
         }
         // Arabic is typed right to left; the preview below shows it as the website sets it.
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Rtl) {

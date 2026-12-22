@@ -109,6 +109,7 @@ import com.darsequran.academy.ui.common.BackTopBar
 import com.darsequran.academy.ui.common.Banner
 import com.darsequran.academy.ui.common.EmptyState
 import com.darsequran.academy.ui.common.ErrorState
+import com.darsequran.academy.ui.common.FilterPill
 import com.darsequran.academy.ui.common.HeroBox
 import com.darsequran.academy.ui.common.heroButtonColors
 import com.darsequran.academy.ui.common.Load
@@ -539,8 +540,8 @@ fun NotificationsScreen(onBack: () -> Unit, onOpenHref: (String) -> Unit) {
         PagedListBody(vm, null, "You're all caught up", { it.id }, Modifier.padding(padding), header = {
             item {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    androidx.compose.material3.FilterChip(state.filter == null, { vm.filter(null) }, { Text("All") })
-                    androidx.compose.material3.FilterChip(state.filter == "unread", { vm.filter("unread") }, { Text("Unread") })
+                    FilterPill("All", state.filter == null) { vm.filter(null) }
+                    FilterPill("Unread", state.filter == "unread") { vm.filter("unread") }
                 }
             }
         }) { n ->

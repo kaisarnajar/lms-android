@@ -27,8 +27,6 @@ import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -60,6 +58,7 @@ import com.darsequran.academy.AppContainer
 import com.darsequran.academy.data.ApiResult
 import com.darsequran.academy.data.apiCall
 import com.darsequran.academy.data.remote.Paged
+import com.darsequran.academy.ui.common.FilterPill
 import com.darsequran.academy.ui.common.AppCard
 import com.darsequran.academy.ui.common.BackTopBar
 import com.darsequran.academy.ui.common.Banner
@@ -187,12 +186,7 @@ data class FilterOption(val value: String?, val label: String)
 fun FilterChips(options: List<FilterOption>, selected: String?, onSelect: (String?) -> Unit, modifier: Modifier = Modifier) {
     Row(modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         options.forEach { option ->
-            FilterChip(
-                selected = option.value == selected,
-                onClick = { onSelect(option.value) },
-                label = { Text(option.label) },
-                colors = FilterChipDefaults.filterChipColors(selectedContainerColor = MaterialTheme.colorScheme.secondaryContainer),
-            )
+            FilterPill(option.label, option.value == selected) { onSelect(option.value) }
         }
     }
 }

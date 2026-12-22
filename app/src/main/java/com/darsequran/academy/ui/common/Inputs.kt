@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -23,6 +24,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -52,11 +55,33 @@ fun ChoicePill(label: String, selected: Boolean, modifier: Modifier = Modifier, 
     val shape = MaterialTheme.shapes.medium
     Box(
         modifier.clip(shape)
-            .background(if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest)
-            .border(1.dp, if (selected) MaterialTheme.colorScheme.primary else Brand.outlineSoft, shape)
+            .background(if (selected) Brand.cta else MaterialTheme.colorScheme.surfaceContainerLowest)
+            .border(1.dp, if (selected) Brand.cta else Brand.outlineSoft, shape)
             .clickable(onClick = onClick).padding(vertical = 14.dp),
         contentAlignment = Alignment.Center,
-    ) { Text(label, style = MaterialTheme.typography.labelLarge, color = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface) }
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelLarge,
+            color = if (selected) Brand.onCta else MaterialTheme.colorScheme.onSurface,
+        )
+    }
+}
+
+/** The website's TabPills: a round filter, solid emerald when picked. */
+@Composable
+fun FilterPill(label: String, selected: Boolean, onClick: () -> Unit) {
+    FilterChip(
+        selected, onClick, { Text(label, Modifier.padding(horizontal = 4.dp, vertical = 9.dp)) },
+        shape = CircleShape,
+        colors = FilterChipDefaults.filterChipColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            labelColor = MaterialTheme.colorScheme.onSurface,
+            selectedContainerColor = Brand.cta,
+            selectedLabelColor = Brand.onCta,
+        ),
+        border = FilterChipDefaults.filterChipBorder(true, selected, borderColor = Brand.outlineSoft),
+    )
 }
 
 @Composable

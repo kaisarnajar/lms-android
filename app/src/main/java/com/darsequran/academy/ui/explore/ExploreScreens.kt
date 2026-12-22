@@ -41,7 +41,6 @@ import androidx.compose.material.icons.rounded.QuestionAnswer
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExtendedFloatingActionButton
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -75,6 +74,7 @@ import com.darsequran.academy.ui.common.AppCard
 import com.darsequran.academy.ui.common.Avatar
 import com.darsequran.academy.ui.common.BackTopBar
 import com.darsequran.academy.ui.common.Banner
+import com.darsequran.academy.ui.common.FilterPill
 import com.darsequran.academy.ui.common.GoldRule
 import com.darsequran.academy.ui.common.HtmlText
 import com.darsequran.academy.ui.common.LoadContent
@@ -210,8 +210,8 @@ fun FatwaListScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onAsk: () -> U
         PagedListBody(vm, "Search questions", "No answered questions yet", { it.id }, Modifier.padding(padding), header = {
             if (categories.isNotEmpty()) item {
                 Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilterChip(state.filter == null, { vm.filter(null) }, { Text("All") })
-                    categories.forEach { c -> FilterChip(state.filter == c, { vm.filter(c) }, { Text(c) }) }
+                    FilterPill("All", state.filter == null) { vm.filter(null) }
+                    categories.forEach { c -> FilterPill(c, state.filter == c) { vm.filter(c) } }
                 }
             }
         }) { FatwaRow(it) { onOpen(it.id) } }
@@ -430,8 +430,8 @@ fun LibraryListScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                         Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        FilterChip(state.filter == null, { vm.filter(null) }, { Text("All") })
-                        LIBRARY_TOPICS.forEach { t -> FilterChip(state.filter == t, { vm.filter(t) }, { Text(t) }) }
+                        FilterPill("All", state.filter == null) { vm.filter(null) }
+                        LIBRARY_TOPICS.forEach { t -> FilterPill(t, state.filter == t) { vm.filter(t) } }
                     }
                 }
             },
