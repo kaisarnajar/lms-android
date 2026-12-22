@@ -27,9 +27,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
@@ -57,7 +57,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.ImeAction
@@ -84,6 +83,7 @@ import com.darsequran.academy.ui.common.Banner
 import com.darsequran.academy.ui.common.BackTopBar
 import com.darsequran.academy.ui.common.HeroBox
 import com.darsequran.academy.ui.common.MessageState
+import com.darsequran.academy.ui.common.Overline
 import com.darsequran.academy.ui.common.PrimaryButton
 import com.darsequran.academy.ui.common.SecondaryButton
 import com.darsequran.academy.ui.common.Tone
@@ -91,6 +91,7 @@ import com.darsequran.academy.ui.common.openWeb
 import com.darsequran.academy.ui.common.rememberContainer
 import com.darsequran.academy.ui.common.vmFactory
 import com.darsequran.academy.ui.theme.Brand
+import com.darsequran.academy.ui.theme.FixedColors
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import kotlinx.coroutines.CancellationException
@@ -342,8 +343,11 @@ private fun AuthFrame(title: String, subtitle: String, onBack: () -> Unit, conte
             Column(Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(bottom = 28.dp)) {
                 IconButton(onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back", tint = Brand.onHero) }
                 Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(painterResource(R.drawable.logo), null, Modifier.size(72.dp).clip(CircleShape).background(Color.White))
-                    Spacer(Modifier.height(14.dp))
+                    val tile = Modifier.size(72.dp).clip(RoundedCornerShape(16.dp)).background(FixedColors.ivory)
+                    Image(painterResource(R.drawable.logo), null, tile.padding(6.dp))
+                    Spacer(Modifier.height(16.dp))
+                    Overline("Darse Quran Academy", color = Brand.goldLight)
+                    Spacer(Modifier.height(6.dp))
                     Text(title, style = MaterialTheme.typography.headlineMedium, color = Brand.onHero)
                     Spacer(Modifier.height(6.dp))
                     Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = Brand.onHero.copy(alpha = 0.85f), textAlign = TextAlign.Center)
