@@ -352,7 +352,9 @@ fun HomeScreen(
                 }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(content.books, key = { it.id }) { BookTile(it) { onOpenBook(it.id) } }
+                        items(content.books, key = { it.id }) {
+                            BookTile(it, Modifier.width(170.dp)) { onOpenBook(it.id) }
+                        }
                     }
                 }
             }

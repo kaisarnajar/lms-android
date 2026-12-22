@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +32,7 @@ internal fun bookStatusTone(status: String): Tone = when (status) {
 
 /** The website's BookCard: the cover with the book's status on it, then title, author and price. */
 @Composable
-fun BookTile(book: Book, modifier: Modifier = Modifier.width(170.dp), onClick: () -> Unit) {
+fun BookTile(book: Book, modifier: Modifier = Modifier, onClick: () -> Unit) {
     AppCard(modifier, onClick = onClick, contentPadding = PaddingValues(0.dp)) {
         Box {
             RemoteImage(book.imagePath, book.title, Modifier.fillMaxWidth().aspectRatio(COVER_RATIO))
