@@ -94,7 +94,6 @@ import com.darsequran.academy.ui.common.LoadMoreError
 import com.darsequran.academy.ui.common.PriceLine
 import com.darsequran.academy.ui.common.PrimaryButton
 import com.darsequran.academy.ui.common.RemoteImage
-import com.darsequran.academy.ui.common.SecondaryButton
 import com.darsequran.academy.ui.common.StatusChip
 import com.darsequran.academy.ui.common.Tone
 import com.darsequran.academy.ui.common.formatDate
@@ -105,7 +104,6 @@ import com.darsequran.academy.ui.common.toLoad
 import com.darsequran.academy.ui.common.vmFactory
 import com.darsequran.academy.ui.common.SearchField
 import com.darsequran.academy.ui.common.LoaderViewModel
-import com.darsequran.academy.ui.home.BookTile
 import com.darsequran.academy.ui.pay.PayWithUpiButton
 import com.darsequran.academy.ui.pay.PaymentConfirmFields
 import com.darsequran.academy.ui.pay.PaymentDetailsCard
@@ -218,18 +216,21 @@ fun BookScreen(id: String, onBack: () -> Unit, onCart: () -> Unit, onSignIn: () 
                         RemoteImage(book.imagePath, book.title, Modifier.width(220.dp).aspectRatio(0.72f).clip(MaterialTheme.shapes.large))
                     }
                     Spacer(Modifier.height(20.dp))
-                    Text(book.title, style = MaterialTheme.typography.headlineSmall)
+                    Text(book.title, style = MaterialTheme.typography.headlineMedium)
                     Text(book.author, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(10.dp))
-                    val tone = when (book.status) {
-                        "AVAILABLE" -> Tone.Success
-                        "COMING_SOON" -> Tone.Info
-                        else -> Tone.Danger
-                    }
-                    StatusChip(bookStatusLabel(book.status), tone)
+                    StatusChip(bookStatusLabel(book.status), bookStatusTone(book.status))
                     message?.let { Spacer(Modifier.height(10.dp)); Banner(it, Tone.Danger) }
                     Spacer(Modifier.height(16.dp))
-                    Text(book.description, style = MaterialTheme.typography.bodyLarge)
+                    if (book.description.isNotBlank()) AppCard(Modifier.fillMaxWidth()) {
+                        Text("About this book", style = MaterialTheme.typography.titleLarge)
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            book.description,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
         }

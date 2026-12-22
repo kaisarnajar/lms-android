@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -58,7 +57,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.darsequran.academy.R
 import com.darsequran.academy.data.ApiResult
 import com.darsequran.academy.data.Session
-import com.darsequran.academy.data.remote.Book
 import com.darsequran.academy.data.remote.Course
 import com.darsequran.academy.data.remote.Enrollment
 import com.darsequran.academy.data.remote.Fatwa
@@ -67,13 +65,12 @@ import com.darsequran.academy.data.repo.AcademyRepository
 import com.darsequran.academy.data.repo.AuthRepository
 import com.darsequran.academy.data.repo.orNull
 import com.darsequran.academy.ui.common.ReloadOnReturn
+import com.darsequran.academy.ui.bookstore.BookTile
 import com.darsequran.academy.ui.common.AppCard
 import com.darsequran.academy.ui.common.Avatar
 import com.darsequran.academy.ui.common.ErrorState
 import com.darsequran.academy.ui.common.GoldOutlineButton
 import com.darsequran.academy.ui.common.HeroBox
-import com.darsequran.academy.ui.common.PriceLine
-import com.darsequran.academy.ui.common.RemoteImage
 import com.darsequran.academy.ui.common.SectionHeader
 import com.darsequran.academy.ui.common.SkeletonList
 import com.darsequran.academy.ui.common.StatusChip
@@ -498,20 +495,7 @@ private fun AskScholarsButton(onAsk: () -> Unit) {
     GoldOutlineButton("Ask a question", onAsk, Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
 }
 
-@Composable
-fun BookTile(book: Book, modifier: Modifier = Modifier.width(150.dp), onClick: () -> Unit) {
-    Column(modifier.clickable(onClick = onClick)) {
-        RemoteImage(book.imagePath, book.title, Modifier.fillMaxWidth().aspectRatio(0.72f).clip(MaterialTheme.shapes.medium))
-        Spacer(Modifier.height(8.dp))
-        Text(book.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(book.author, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(2.dp))
-        PriceLine(book.priceInrPaise, book.mrpInrPaise)
-    }
-}
-
 // ------------------------------------------------- library and testimonials (the website's homepage sections)
-
 
 /** The website's FeaturedResources: "Study Materials" from the digital library. */
 private fun LazyListScope.libraryItems(items: List<LibraryItem>, onOpen: (String) -> Unit, onSeeAll: () -> Unit) {
