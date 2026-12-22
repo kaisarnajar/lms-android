@@ -28,6 +28,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -259,7 +260,12 @@ private fun AppContent(nav: NavHostController, shell: Shell) {
             NavHost(
                 nav,
                 startDestination = shell.start,
-                modifier = Modifier.fillMaxSize().padding(bottom = if (showBar) padding.calculateBottomPadding() else 0.dp),
+                // The bar already clears the phone's own navigation bar, so the pages above it must not do so again.
+                modifier = Modifier.fillMaxSize().then(
+                    if (!showBar) Modifier
+                    else Modifier.padding(bottom = padding.calculateBottomPadding())
+                        .consumeWindowInsets(WindowInsets.navigationBars),
+                ),
                 // Pages slide (Transitions.kt); switching between the bottom tabs, or Back from one tab to another,
                 // is instant.
                 enterTransition = { if (isTab(targetState)) EnterTransition.None else pageEnter },
