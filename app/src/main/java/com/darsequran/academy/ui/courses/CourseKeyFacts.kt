@@ -61,4 +61,4 @@ internal fun FactRows(facts: List<Pair<String, String>>) {
     }
 }
 
-private const val LABEL_SHARE = 0.62f
+private const val LABEL_SHARE = 0.72f

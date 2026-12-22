@@ -55,6 +55,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -138,7 +139,8 @@ private fun HubTile(title: String, subtitle: String, icon: ImageVector, onClick:
     AppCard(Modifier.fillMaxWidth().height(150.dp), onClick = onClick) {
         IconTile(icon)
         Spacer(Modifier.weight(1f))
-        Text(title, style = MaterialTheme.typography.titleLarge)
+        // "Announcements" is as wide as the tile: a size down keeps it on one line.
+        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
     }
 }
