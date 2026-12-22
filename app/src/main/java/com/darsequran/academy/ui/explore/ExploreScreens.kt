@@ -1,6 +1,5 @@
 package com.darsequran.academy.ui.explore
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,7 +23,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
@@ -35,8 +33,6 @@ import androidx.compose.material.icons.rounded.Groups
 import androidx.compose.material.icons.rounded.LibraryBooks
 import androidx.compose.material.icons.rounded.LocalLibrary
 import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.rounded.Mosque
-import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.QuestionAnswer
 import androidx.compose.material.icons.rounded.Storefront
 import androidx.compose.material3.Checkbox
@@ -53,10 +49,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -77,6 +75,7 @@ import com.darsequran.academy.ui.common.Banner
 import com.darsequran.academy.ui.common.FilterPill
 import com.darsequran.academy.ui.common.GoldRule
 import com.darsequran.academy.ui.common.HtmlText
+import com.darsequran.academy.ui.common.IconTile
 import com.darsequran.academy.ui.common.LoadContent
 import com.darsequran.academy.ui.common.MessageState
 import com.darsequran.academy.ui.common.Overline
@@ -84,14 +83,13 @@ import com.darsequran.academy.ui.common.PagedListBody
 import com.darsequran.academy.ui.common.PagedViewModel
 import com.darsequran.academy.ui.common.PrimaryButton
 import com.darsequran.academy.ui.common.RemoteImage
+import com.darsequran.academy.ui.common.SectionHeader
 import com.darsequran.academy.ui.common.TabTopBar
 import com.darsequran.academy.ui.common.Tone
 import com.darsequran.academy.ui.common.formatDate
 import com.darsequran.academy.ui.common.openWeb
 import com.darsequran.academy.ui.common.rememberPlainText
 import com.darsequran.academy.ui.common.vmFactory
-import com.darsequran.academy.ui.home.BlogRow
-import com.darsequran.academy.ui.home.FatwaRow
 import com.darsequran.academy.ui.courses.CourseCard
 import com.darsequran.academy.ui.theme.Brand
 import com.darsequran.academy.ui.common.Dropdown
@@ -138,9 +136,7 @@ fun ExploreScreen(
 @Composable
 private fun HubTile(title: String, subtitle: String, icon: ImageVector, onClick: () -> Unit) {
     AppCard(Modifier.fillMaxWidth().height(150.dp), onClick = onClick) {
-        Box(Modifier.size(46.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-            Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
-        }
+        IconTile(icon)
         Spacer(Modifier.weight(1f))
         Text(title, style = MaterialTheme.typography.titleLarge)
         Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2)
@@ -219,36 +215,44 @@ fun FatwaListScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onAsk: () -> U
 }
 
 @Composable
-fun FatwaDetailScreen(id: String, onBack: () -> Unit) {
+fun FatwaDetailScreen(id: String, onBack: () -> Unit, onAsk: () -> Unit) {
     val vm: LoaderViewModel<Fatwa> = viewModel(key = "fatwa-$id", factory = vmFactory { c -> LoaderViewModel { c.repo.fatwa(id) } })
     val state by vm.state.collectAsStateWithLifecycle()
     Scaffold(topBar = { BackTopBar("Fatwa", onBack) }) { padding ->
         Box(Modifier.padding(padding)) {
             LoadContent(state, vm::load) { f ->
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp)) {
-                    Overline(f.category)
-                    Spacer(Modifier.height(6.dp))
-                    Text(f.title, style = MaterialTheme.typography.headlineSmall)
-                    Spacer(Modifier.height(16.dp))
-                    AppCard(Modifier.fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceContainer) {
-                        Overline("Question", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(6.dp))
+                    TopicPill(f.category)
+                    Spacer(Modifier.height(10.dp))
+                    Text(f.title, style = MaterialTheme.typography.headlineMedium)
+                    Spacer(Modifier.height(18.dp))
+                    AppCard(Modifier.fillMaxWidth()) {
+                        Overline("Question")
+                        Spacer(Modifier.height(4.dp))
+                        Text(
+                            listOfNotNull(askedBy(f), f.answeredAt?.let { "Answered ${formatDate(it)}" })
+                                .joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Spacer(Modifier.height(12.dp))
                         Text(f.question, style = MaterialTheme.typography.bodyLarge)
-                        if (!f.askerName.isNullOrBlank() && f.askerName != "Anonymous") {
-                            Spacer(Modifier.height(8.dp))
-                            Text("Asked by ${f.askerName}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
+                    }
+                    Spacer(Modifier.height(16.dp))
+                    val gold = Brand.gold
+                    AppCard(
+                        // The website's gold edge on the answer.
+                        Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).drawWithContent {
+                            drawContent()
+                            drawRect(gold, size = Size(4.dp.toPx(), size.height))
+                        },
+                    ) {
+                        Overline("Answer")
+                        Spacer(Modifier.height(12.dp))
+                        HtmlText(f.answer ?: "", serif = true)
                     }
                     Spacer(Modifier.height(20.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Icon(Icons.Rounded.Mosque, null, tint = Brand.gold, modifier = Modifier.size(20.dp))
-                        Spacer(Modifier.width(8.dp))
-                        Text("Answer", style = MaterialTheme.typography.titleLarge)
-                    }
-                    Spacer(Modifier.height(4.dp))
-                    f.answeredAt?.let { Text(formatDate(it), style = MaterialTheme.typography.labelMedium, color = Brand.gold) }
-                    Spacer(Modifier.height(12.dp))
-                    HtmlText(f.answer ?: "", serif = true)
+                    PrimaryButton("Ask another question", onAsk)
                 }
             }
         }
@@ -436,20 +440,7 @@ fun LibraryListScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                 }
             },
         ) { item ->
-            AppCard(Modifier.fillMaxWidth(), onClick = { onOpen(item.id) }, contentPadding = PaddingValues(12.dp)) {
-                Row {
-                    RemoteImage(item.imagePath, item.title, Modifier.size(width = 64.dp, height = 88.dp).clip(MaterialTheme.shapes.small))
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Overline(item.topic)
-                        Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Text(item.author, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        Spacer(Modifier.height(4.dp))
-                        Text(listOf(item.level, item.language).filter { it.isNotBlank() }.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (item.pdfUrl != null) Icon(Icons.Rounded.PictureAsPdf, "PDF available", tint = Brand.gold)
-                }
-            }
+            LibraryCard(item, Modifier.fillMaxWidth()) { onOpen(item.id) }
         }
     }
 }
@@ -465,8 +456,12 @@ fun LibraryItemScreen(id: String, onBack: () -> Unit) {
                 Column(Modifier.verticalScroll(rememberScrollState()).padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                     RemoteImage(item.imagePath, item.title, Modifier.width(180.dp).aspectRatio(0.72f).clip(MaterialTheme.shapes.large))
                     Spacer(Modifier.height(20.dp))
-                    Overline(item.topic)
-                    Text(item.title, style = MaterialTheme.typography.headlineSmall)
+                    TopicPill(item.topic)
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        item.title, style = MaterialTheme.typography.headlineMedium,
+                        textAlign = TextAlign.Center,
+                    )
                     Text(item.author, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(16.dp))
                     AppCard(Modifier.fillMaxWidth()) {
@@ -508,16 +503,7 @@ fun AnnouncementsScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
     val vm: PagedViewModel<SiteAnnouncement> = viewModel(key = "announcements", factory = vmFactory { c -> PagedViewModel { p, q, _ -> c.repo.announcements(p, q) } })
     Scaffold(topBar = { BackTopBar("Announcements", onBack) }) { padding ->
         PagedListBody(vm, null, "No announcements", { it.id }, Modifier.padding(padding)) { a ->
-            AppCard(Modifier.fillMaxWidth(), onClick = { onOpen(a.id) }, contentPadding = PaddingValues(0.dp)) {
-                a.images.firstOrNull()?.let { RemoteImage(it.imagePath, null, Modifier.fillMaxWidth().height(150.dp)) }
-                Column(Modifier.padding(16.dp)) {
-                    Overline(a.eventDate?.let { formatDate(it) } ?: formatDate(a.createdAt))
-                    Spacer(Modifier.height(4.dp))
-                    Text(a.title, style = MaterialTheme.typography.titleLarge)
-                    Spacer(Modifier.height(4.dp))
-                    Text(rememberPlainText(a.body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                }
-            }
+            AnnouncementCard(a, Modifier.fillMaxWidth()) { onOpen(a.id) }
         }
     }
 }
@@ -556,18 +542,7 @@ fun TeachersScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
     val vm: PagedViewModel<Teacher> = viewModel(key = "teachers", factory = vmFactory { c -> PagedViewModel { p, q, _ -> c.repo.teachers(p, q) } })
     Scaffold(topBar = { BackTopBar("Our teachers", onBack) }) { padding ->
         PagedListBody(vm, "Search teachers", "No teachers listed", { it.id }, Modifier.padding(padding)) { t ->
-            AppCard(Modifier.fillMaxWidth(), onClick = { onOpen(t.id) }) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(t.name, t.imageUrl, 56.dp)
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(t.name, style = MaterialTheme.typography.titleLarge)
-                        Text(t.specialization, style = MaterialTheme.typography.bodySmall, color = Brand.gold)
-                        Spacer(Modifier.height(4.dp))
-                        Text(t.bio, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
+            TeacherCard(t) { onOpen(t.id) }
         }
     }
 }
@@ -580,21 +555,36 @@ fun TeacherScreen(id: String, onBack: () -> Unit, onOpenCourse: (String) -> Unit
         Box(Modifier.padding(padding)) {
             LoadContent(state, vm::load) { d ->
                 LazyColumn(contentPadding = PaddingValues(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    item {
-                        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                            Avatar(d.teacher.name, d.teacher.imageUrl, 96.dp)
-                            Spacer(Modifier.height(12.dp))
-                            Text(d.teacher.name, style = MaterialTheme.typography.headlineSmall)
-                            Text(d.teacher.specialization, style = MaterialTheme.typography.bodyMedium, color = Brand.gold)
-                            Spacer(Modifier.height(14.dp))
-                            Text(d.teacher.bio, style = MaterialTheme.typography.bodyLarge)
-                        }
-                    }
+                    item { TeacherProfile(d.teacher) }
                     if (d.courses.isNotEmpty()) {
-                        item { Spacer(Modifier.height(8.dp)); Text("Courses", style = MaterialTheme.typography.titleLarge) }
+                        item { SectionHeader("Courses taught", Modifier.padding(top = 16.dp), kicker = "Classes") }
                         items(d.courses, key = { it.id }) { CourseCard(it) { onOpenCourse(it.id) } }
                     }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TeacherProfile(teacher: Teacher) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Avatar(teacher.name, teacher.imageUrl, 112.dp, ring = true)
+        Spacer(Modifier.height(16.dp))
+        Overline("Instructor")
+        Spacer(Modifier.height(4.dp))
+        Text(teacher.name, style = MaterialTheme.typography.headlineMedium, textAlign = TextAlign.Center)
+        Text(teacher.specialization, style = MaterialTheme.typography.titleSmall, color = Brand.gold)
+        if (teacher.bio.isNotBlank()) {
+            Spacer(Modifier.height(20.dp))
+            AppCard(Modifier.fillMaxWidth()) {
+                Text("About the teacher", style = MaterialTheme.typography.titleLarge)
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    teacher.bio,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
         }
     }

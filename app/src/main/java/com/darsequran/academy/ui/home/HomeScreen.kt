@@ -58,13 +58,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.darsequran.academy.R
 import com.darsequran.academy.data.ApiResult
 import com.darsequran.academy.data.Session
-import com.darsequran.academy.data.remote.BlogPost
 import com.darsequran.academy.data.remote.Book
 import com.darsequran.academy.data.remote.Course
 import com.darsequran.academy.data.remote.Enrollment
 import com.darsequran.academy.data.remote.Fatwa
 import com.darsequran.academy.data.remote.HomeResponse
-import com.darsequran.academy.data.remote.SiteAnnouncement
 import com.darsequran.academy.data.repo.AcademyRepository
 import com.darsequran.academy.data.repo.AuthRepository
 import com.darsequran.academy.data.repo.orNull
@@ -74,21 +72,21 @@ import com.darsequran.academy.ui.common.Avatar
 import com.darsequran.academy.ui.common.ErrorState
 import com.darsequran.academy.ui.common.GoldOutlineButton
 import com.darsequran.academy.ui.common.HeroBox
-import com.darsequran.academy.ui.common.Overline
 import com.darsequran.academy.ui.common.PriceLine
 import com.darsequran.academy.ui.common.RemoteImage
 import com.darsequran.academy.ui.common.SectionHeader
 import com.darsequran.academy.ui.common.SkeletonList
 import com.darsequran.academy.ui.common.StatusChip
 import com.darsequran.academy.ui.common.feeFrequencySuffix
-import com.darsequran.academy.ui.common.formatDate
-import com.darsequran.academy.ui.common.rememberPlainText
-import com.darsequran.academy.ui.common.relativeTime
 import com.darsequran.academy.ui.common.rupees
 import com.darsequran.academy.ui.common.statusLabel
 import com.darsequran.academy.ui.common.vmFactory
 import com.darsequran.academy.ui.courses.CourseTags
 import com.darsequran.academy.ui.courses.CourseThumbnail
+import com.darsequran.academy.ui.explore.AnnouncementCard
+import com.darsequran.academy.ui.explore.BlogRow
+import com.darsequran.academy.ui.explore.FatwaRow
+import com.darsequran.academy.ui.explore.LibraryCard
 import com.darsequran.academy.ui.theme.Brand
 import com.darsequran.academy.ui.common.academyToday
 import com.darsequran.academy.ui.common.feePeriod
@@ -325,7 +323,9 @@ fun HomeScreen(
                 }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(content.announcements, key = { it.id }) { AnnouncementCard(it) { onOpenAnnouncement(it.id) } }
+                        items(content.announcements, key = { it.id }) {
+                            AnnouncementCard(it, Modifier.width(290.dp)) { onOpenAnnouncement(it.id) }
+                        }
                     }
                 }
             }
@@ -471,22 +471,6 @@ private fun MyCourseCard(enrollment: Enrollment, onClick: () -> Unit) {
 }
 
 @Composable
-private fun AnnouncementCard(item: SiteAnnouncement, onClick: () -> Unit) {
-    AppCard(Modifier.width(280.dp), onClick = onClick, contentPadding = PaddingValues(0.dp)) {
-        if (item.images.isNotEmpty()) {
-            RemoteImage(item.images.first().imagePath, null, Modifier.fillMaxWidth().height(120.dp))
-        }
-        Column(Modifier.padding(14.dp)) {
-            Overline(item.eventDate?.let { formatDate(it) } ?: relativeTime(item.createdAt))
-            Spacer(Modifier.height(4.dp))
-            Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(4.dp))
-            Text(rememberPlainText(item.body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        }
-    }
-}
-
-@Composable
 fun CourseTile(course: Course, onClick: () -> Unit) {
     AppCard(Modifier.width(240.dp), onClick = onClick, contentPadding = PaddingValues(0.dp)) {
         CourseThumbnail(course.category, 96.dp)
@@ -505,34 +489,6 @@ fun CourseTile(course: Course, onClick: () -> Unit) {
                 }
             }
         }
-    }
-}
-
-@Composable
-fun BlogRow(post: BlogPost, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    AppCard(modifier.fillMaxWidth(), onClick = onClick, contentPadding = PaddingValues(12.dp)) {
-        Row {
-            RemoteImage(post.images.firstOrNull()?.imagePath, null, Modifier.size(76.dp).clip(MaterialTheme.shapes.medium))
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(post.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(4.dp))
-                Text(rememberPlainText(post.excerpt ?: post.body), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.height(4.dp))
-                Text(listOfNotNull(post.createdBy?.name, formatDate(post.createdAt)).joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = Brand.gold)
-            }
-        }
-    }
-}
-
-@Composable
-fun FatwaRow(fatwa: Fatwa, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    AppCard(modifier.fillMaxWidth(), onClick = onClick) {
-        Overline(fatwa.category)
-        Spacer(Modifier.height(4.dp))
-        Text(fatwa.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.height(4.dp))
-        Text(rememberPlainText(fatwa.answer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -556,7 +512,6 @@ fun BookTile(book: Book, modifier: Modifier = Modifier.width(150.dp), onClick: (
 
 // ------------------------------------------------- library and testimonials (the website's homepage sections)
 
-private const val CARD_IMAGE_RATIO = 16f / 9f
 
 /** The website's FeaturedResources: "Study Materials" from the digital library. */
 private fun LazyListScope.libraryItems(items: List<LibraryItem>, onOpen: (String) -> Unit, onSeeAll: () -> Unit) {
@@ -572,35 +527,8 @@ private fun LazyListScope.libraryItems(items: List<LibraryItem>, onOpen: (String
             contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            items(items, key = { "l" + it.id }) { LibraryCard(it) { onOpen(it.id) } }
-        }
-    }
-}
-
-@Suppress("FunctionNaming") // a composable, named like one
-@Composable
-private fun LibraryCard(item: LibraryItem, onClick: () -> Unit) {
-    AppCard(Modifier.width(260.dp), onClick = onClick, contentPadding = PaddingValues(0.dp)) {
-        if (item.imagePath != null) {
-            RemoteImage(item.imagePath, item.title, Modifier.fillMaxWidth().aspectRatio(CARD_IMAGE_RATIO))
-        }
-        Column(Modifier.padding(14.dp)) {
-            if (item.topic.isNotBlank()) Overline(item.topic)
-            Spacer(Modifier.height(4.dp))
-            Text(item.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if (item.author.isNotBlank()) {
-                Text(
-                    "by ${item.author}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-            }
-            val facts = listOf(item.level, item.language).filter { it.isNotBlank() }
-            if (facts.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
-                Text(facts.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = Brand.gold)
+            items(items, key = { "l" + it.id }) {
+                LibraryCard(it, Modifier.width(270.dp)) { onOpen(it.id) }
             }
         }
     }
