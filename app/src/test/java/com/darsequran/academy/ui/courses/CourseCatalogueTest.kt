@@ -1,8 +1,10 @@
 package com.darsequran.academy.ui.courses
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.darsequran.academy.data.CurrentEnvironment
 import mockwebserver3.Dispatcher
@@ -40,6 +42,11 @@ class CourseCatalogueTest {
     fun cataloguePagesThroughTheSharedPager() {
         compose.setContent { CoursesScreen(onOpenCourse = {}, onOpenLearn = {}, onSignIn = {}) }
         compose.waitUntil(5_000) { compose.onAllNodes(hasText("Course page 1")).fetchSemanticsNodes().isNotEmpty() }
-        compose.waitUntil(5_000) { compose.onAllNodes(hasText("Course page 2")).fetchSemanticsNodes().isNotEmpty() }
+        // The second page's card may start below the screen, where the list has not built it yet.
+        compose.waitUntil(5_000) {
+            runCatching {
+                compose.onNode(hasScrollToIndexAction()).performScrollToNode(hasText("Course page 2"))
+            }.isSuccess
+        }
     }
 }

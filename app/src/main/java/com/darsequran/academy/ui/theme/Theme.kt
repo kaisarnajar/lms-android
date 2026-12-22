@@ -235,4 +235,15 @@ object FixedColors {
     val ivoryGold = Color(0xFF96700F)
     val bandEdge = Color(0xFFB78A2A)
     val whatsApp = Color(0xFF25D366)
+
+    /** Course pictures: the dark edge, and the glow behind the icon by kind of course. */
+    val thumbnail = Color(0xFF0A1214)
+    val glowQuran = Color(0xFF0D9488)
+    val glowHadith = Color(0xFFD97706)
+    val glowIslamic = Color(0xFF6366F1)
+    val glowArabic = Color(0xFF0284C7)
+    val glowFiqh = Color(0xFF4F46E5)
+    val glowAqeedah = Color(0xFFF43F5E)
+    val glowDuas = Color(0xFF10B981)
+    val glowOther = Color(0xFF64748B)
 }

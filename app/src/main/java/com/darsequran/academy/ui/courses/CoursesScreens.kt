@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
@@ -27,11 +26,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.CalendarMonth
-import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -48,8 +43,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -63,7 +57,6 @@ import com.darsequran.academy.data.remote.Enrollment
 import com.darsequran.academy.data.repo.AcademyRepository
 import com.darsequran.academy.data.repo.AuthRepository
 import com.darsequran.academy.ui.common.ReloadOnReturn
-import com.darsequran.academy.ui.common.formatCalendarDate
 import com.darsequran.academy.ui.common.AppCard
 import com.darsequran.academy.ui.common.Avatar
 import com.darsequran.academy.ui.common.Banner
@@ -80,14 +73,12 @@ import com.darsequran.academy.ui.common.SkeletonList
 import com.darsequran.academy.ui.common.StatusChip
 import com.darsequran.academy.ui.common.TabTopBar
 import com.darsequran.academy.ui.common.Tone
-import com.darsequran.academy.ui.common.rememberPlainText
 import com.darsequran.academy.ui.common.rupees
 import com.darsequran.academy.ui.common.statusLabel
 import com.darsequran.academy.ui.common.toLoad
 import com.darsequran.academy.ui.common.vmFactory
 import com.darsequran.academy.ui.theme.Brand
 import com.darsequran.academy.data.remote.EnrollmentStatus
-import com.darsequran.academy.ui.common.courseFeeText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -219,50 +210,6 @@ private fun MyCoursesList(
                 }
             }
         }
-    }
-}
-
-@Composable
-fun CourseCard(course: Course, onClick: () -> Unit) {
-    AppCard(Modifier.fillMaxWidth(), onClick = onClick, contentPadding = PaddingValues(0.dp)) {
-        HeroBox(Modifier.fillMaxWidth().height(70.dp)) {
-            Row(Modifier.padding(horizontal = 16.dp).fillMaxSize(), verticalAlignment = Alignment.CenterVertically) {
-                Overline(course.category.ifBlank { "Course" }, color = Brand.goldSoft)
-                Spacer(Modifier.weight(1f))
-                if (course.level.isNotBlank()) {
-                    Text(course.level, style = MaterialTheme.typography.labelMedium, color = Brand.onHeroMuted)
-                }
-            }
-        }
-        Column(Modifier.padding(16.dp)) {
-            Text(course.title, style = MaterialTheme.typography.titleLarge)
-            Spacer(Modifier.height(6.dp))
-            Text(rememberPlainText(course.description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            course.teacher?.let {
-                Spacer(Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Avatar(it.name, it.imageUrl, 32.dp)
-                    Spacer(Modifier.width(10.dp))
-                    Column {
-                        Text(it.name, style = MaterialTheme.typography.titleSmall)
-                        Text(it.specialization, style = MaterialTheme.typography.bodySmall, color = Brand.gold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
-            Spacer(Modifier.height(12.dp))
-            Row(verticalAlignment = Alignment.Bottom) {
-                FeeBlock("Enrollment", if (course.priceInrPaise > 0) rupees(course.priceInrPaise) else "Free", Modifier.weight(1f))
-                FeeBlock("Course fee", courseFeeText(course), Modifier.weight(1.4f))
-            }
-        }
-    }
-}
-
-@Composable
-private fun FeeBlock(label: String, value: String, modifier: Modifier) {
-    Column(modifier) {
-        Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
     }
 }
 
@@ -410,7 +357,7 @@ fun CourseDetailScreen(
                                 Text(course.title, style = MaterialTheme.typography.headlineMedium, color = Brand.onHero)
                                 Spacer(Modifier.height(12.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    if (course.level.isNotBlank()) StatusChip(course.level, Tone.Success)
+                                    if (course.level.isNotBlank()) StatusChip(course.level, levelTone(course.level))
                                     detail.enrollment?.let { val (l, t) = statusLabel(it.status); StatusChip(l, t) }
                                 }
                             }
@@ -425,39 +372,11 @@ fun CourseDetailScreen(
                             Banner(enrollmentClosedMessage(course.status), Tone.Warning)
                         }
 
-                        AppCard(Modifier.fillMaxWidth()) {
-                            InfoRow(Icons.Rounded.CalendarMonth, "Starts", course.startDate.ifBlank { null }?.let(::formatCalendarDate) ?: "To be announced")
-                            InfoRow(Icons.Rounded.Schedule, "Duration", course.duration.ifBlank { "—" })
-                            InfoRow(Icons.Rounded.SignalCellularAlt, "Level", course.level.ifBlank { "All levels" })
-                            InfoRow(Icons.Rounded.Payments, "Enrollment fee", if (course.priceInrPaise > 0) rupees(course.priceInrPaise) else "Free")
-                            InfoRow(Icons.Rounded.Payments, "Course fee", courseFeeText(course), last = true)
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                FEES_NOTE, style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-
-                        course.teacher?.let { t ->
-                            AppCard(Modifier.fillMaxWidth(), onClick = { onOpenTeacher(t.id) }) {
-                                Overline("Your teacher")
-                                Spacer(Modifier.height(10.dp))
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Avatar(t.name, t.imageUrl, 52.dp)
-                                    Spacer(Modifier.width(14.dp))
-                                    Column {
-                                        Text(t.name, style = MaterialTheme.typography.titleLarge)
-                                        Text(t.specialization, style = MaterialTheme.typography.bodySmall, color = Brand.gold)
-                                    }
-                                }
-                            }
-                        }
-
-                        Column {
-                            Text("About this course", style = MaterialTheme.typography.titleLarge)
-                            Spacer(Modifier.height(8.dp))
-                            Text(rememberPlainText(course.description).ifBlank { "Details will be shared by the academy." }, style = MaterialTheme.typography.bodyLarge)
-                        }
+                        CourseThumbnail(course.category, 150.dp, Modifier.clip(MaterialTheme.shapes.large))
+                        CourseKeyFacts(course)
+                        AboutCourse(course)
+                        course.teacher?.let { CourseTeacher(it) { onOpenTeacher(it.id) } }
+                        FeesCard(course)
                     }
                 }
             }
@@ -470,21 +389,8 @@ private fun HeaderBack(onBack: () -> Unit) {
     Box(Modifier.windowInsetsPadding(WindowInsets.statusBars)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, "Back") } }
 }
 
-@Composable
-private fun InfoRow(icon: ImageVector, label: String, value: String, last: Boolean = false) {
-    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = Brand.gold, modifier = Modifier.size(20.dp))
-        Spacer(Modifier.width(12.dp))
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.weight(1f))
-        Text(value, style = MaterialTheme.typography.titleSmall)
-    }
-    if (!last) Box(Modifier.fillMaxWidth().height(1.dp).background(Brand.outlineSoft))
-}
-
 private const val ENROLL_REQUESTED = "Enrollment requested. The academy will review it soon."
 private const val VERIFICATION_SENT = "Verification e-mail sent to"
-private const val FEES_NOTE = "Fees are set by the academy for each course. Paid courses require an enrollment fee " +
-    "before access is granted; monthly fees are paid from your profile after enrollment is active."
 
 /** The website's message for a course that takes no new students (getCourseEnrollmentClosedMessage). */
 internal fun enrollmentClosedMessage(status: String): String = when (status) {

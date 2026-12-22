@@ -87,6 +87,8 @@ import com.darsequran.academy.ui.common.relativeTime
 import com.darsequran.academy.ui.common.rupees
 import com.darsequran.academy.ui.common.statusLabel
 import com.darsequran.academy.ui.common.vmFactory
+import com.darsequran.academy.ui.courses.CourseTags
+import com.darsequran.academy.ui.courses.CourseThumbnail
 import com.darsequran.academy.ui.theme.Brand
 import com.darsequran.academy.ui.common.academyToday
 import com.darsequran.academy.ui.common.feePeriod
@@ -487,14 +489,10 @@ private fun AnnouncementCard(item: SiteAnnouncement, onClick: () -> Unit) {
 @Composable
 fun CourseTile(course: Course, onClick: () -> Unit) {
     AppCard(Modifier.width(240.dp), onClick = onClick, contentPadding = PaddingValues(0.dp)) {
-        HeroBox(Modifier.fillMaxWidth().height(86.dp)) {
-            Column(Modifier.padding(14.dp)) {
-                Overline(course.category.ifBlank { "Course" }, color = Brand.goldSoft)
-                Spacer(Modifier.height(4.dp))
-                Text(course.level, style = MaterialTheme.typography.labelMedium, color = Brand.onHeroMuted)
-            }
-        }
+        CourseThumbnail(course.category, 96.dp)
         Column(Modifier.padding(14.dp)) {
+            CourseTags(course.category, course.level)
+            Spacer(Modifier.height(8.dp))
             Text(course.title, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.height(44.dp))
             Spacer(Modifier.height(6.dp))
             Text(course.teacher?.name ?: "", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
