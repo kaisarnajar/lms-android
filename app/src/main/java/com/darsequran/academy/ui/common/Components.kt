@@ -70,8 +70,10 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -128,13 +130,39 @@ fun TabTopBar(title: String, actions: @Composable () -> Unit = {}) {
 
 // ------------------------------------------------------- structure
 
-/** Section heading with a gold rule and an optional "See all". */
+/**
+ * The website's section heading: a small gold [kicker], the serif title with its last word in gold, and an optional
+ * line of [description], with a "See all" beside it.
+ */
 @Composable
-fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? = null, onAction: (() -> Unit)? = null) {
-    Row(
-        modifier = modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+fun SectionHeader(
+    title: String,
+    modifier: Modifier = Modifier,
+    kicker: String? = null,
+    description: String? = null,
+    action: String? = null,
+    onAction: (() -> Unit)? = null,
+) {
+    Column(modifier.fillMaxWidth().padding(horizontal = 20.dp)) {
+        if (kicker != null) {
+            Overline(kicker)
+            Spacer(Modifier.height(4.dp))
+        }
+        SectionTitleRow(title, action, onAction)
+        if (description != null) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SectionTitleRow(title: String, action: String?, onAction: (() -> Unit)?) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
         Text(
             splitTitle(title, Brand.gold), Modifier.weight(1f),
             style = SectionTitleStyle, color = MaterialTheme.colorScheme.onBackground,
@@ -149,12 +177,9 @@ fun SectionHeader(title: String, modifier: Modifier = Modifier, action: String? 
     }
 }
 
-/**
- * The website's SplitSectionTitle: uppercase, the last word in gold ("FEATURED **COURSES**"), the rest in the text
- * colour.
- */
+/** The website's SplitSectionTitle: the last word in gold ("Our **Courses**"), the rest in the text colour. */
 fun splitTitle(title: String, accent: Color): AnnotatedString {
-    val words = title.trim().uppercase()
+    val words = title.trim()
     val cut = words.lastIndexOf(' ')
     return buildAnnotatedString {
         if (cut > 0) append(words.substring(0, cut + 1))
@@ -196,30 +221,47 @@ fun AppCard(
 
 private val CardShadow = Color.Black.copy(alpha = 0.12f)
 
-/** The deep-green hero with a faint geometric pattern, mirroring the website's page heroes. */
+/** The emerald gradient of the website's heroes, corner to corner. */
+@Composable
+fun heroBrush(): Brush = Brush.linearGradient(listOf(Brand.hero, Brand.heroMid, Brand.heroDeep))
+
+/**
+ * The website's emerald hero (PageHero): the gradient, its faint pattern of small crosses (`.pattern-islamic`) and a
+ * gold hairline that fades out at both ends.
+ */
 @Composable
 fun HeroBox(modifier: Modifier = Modifier, content: @Composable BoxScope.() -> Unit) {
-    val hero = Brand.hero
-    val deep = Brand.heroDeep
     val gold = Brand.goldSoft
-    Box(
-        modifier.background(Brush.linearGradient(listOf(hero, deep), start = Offset.Zero, end = Offset.Infinite)),
-    ) {
-        Canvas(Modifier.matchParentSize().alpha(0.07f)) {
-            val step = 44.dp.toPx()
-            var y = 0f
-            var row = 0
-            while (y < size.height + step) {
-                var x = if (row % 2 == 0) 0f else step / 2
-                while (x < size.width + step) {
-                    drawCircle(gold, radius = step / 2.6f, center = Offset(x, y), style = androidx.compose.ui.graphics.drawscope.Stroke(1.2.dp.toPx()))
-                    x += step
-                }
-                y += step * 0.87f
-                row++
-            }
+    Box(modifier.background(heroBrush())) {
+        Canvas(Modifier.matchParentSize()) {
+            crossPattern(gold.copy(alpha = HERO_PATTERN_ALPHA))
+            val line = 1.dp.toPx()
+            drawRect(
+                Brush.horizontalGradient(listOf(Color.Transparent, gold.copy(alpha = 0.8f), Color.Transparent)),
+                topLeft = Offset(0f, size.height - line),
+                size = Size(size.width, line),
+            )
         }
         content()
+    }
+}
+
+private const val HERO_PATTERN_ALPHA = 0.08f
+
+/** The website's `.pattern-islamic`: 10dp crosses, 30dp apart. */
+private fun DrawScope.crossPattern(color: Color) {
+    val step = 30.dp.toPx()
+    val arm = 10.dp.toPx()
+    val stroke = 2.dp.toPx()
+    var y = 0f
+    while (y < size.height) {
+        var x = 0f
+        while (x < size.width) {
+            drawRect(color, Offset(x + (arm - stroke) / 2, y), Size(stroke, arm))
+            drawRect(color, Offset(x, y + (arm - stroke) / 2), Size(arm, stroke))
+            x += step
+        }
+        y += step
     }
 }
 
@@ -238,7 +280,8 @@ fun StatusChip(label: String, tone: Tone, modifier: Modifier = Modifier) {
     }
     Text(
         label,
-        modifier = modifier.clip(CircleShape).background(bg).padding(horizontal = 10.dp, vertical = 4.dp),
+        modifier = modifier.clip(CircleShape).background(bg)
+            .border(1.dp, fg.copy(alpha = 0.15f), CircleShape).padding(horizontal = 10.dp, vertical = 4.dp),
         style = MaterialTheme.typography.labelMedium,
         color = fg,
     )
@@ -297,7 +340,7 @@ fun MessageState(
         Box(
             Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
             contentAlignment = Alignment.Center,
-        ) { Icon(icon, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(34.dp)) }
+        ) { Icon(icon, null, tint = Brand.gold, modifier = Modifier.size(34.dp)) }
         Spacer(Modifier.height(16.dp))
         Text(title, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         if (message != null) {
@@ -350,7 +393,7 @@ fun SkeletonList(rows: Int = 5) {
 fun RemoteImage(path: String?, contentDescription: String?, modifier: Modifier = Modifier, contentScale: ContentScale = ContentScale.Crop) {
     val url = resolveUrl(path)
     if (url == null) {
-        Box(modifier.background(Brush.linearGradient(listOf(Brand.hero, Brand.heroDeep))), contentAlignment = Alignment.Center) {
+        Box(modifier.background(heroBrush()), contentAlignment = Alignment.Center) {
             Image(painterResource(R.drawable.logo), null, Modifier.size(44.dp).alpha(0.5f))
         }
     } else {
@@ -358,19 +401,37 @@ fun RemoteImage(path: String?, contentDescription: String?, modifier: Modifier =
     }
 }
 
-/** Initials avatar or photo. */
+/** Initials avatar or photo; [ring] adds the website's gold ring, for the avatar a card or page is about. */
 @Composable
-fun Avatar(name: String?, image: String?, size: Dp = 44.dp) {
+fun Avatar(name: String?, image: String?, size: Dp = 44.dp, ring: Boolean = false) {
+    if (ring) {
+        val gold = Brand.gold.copy(alpha = 0.4f)
+        Box(Modifier.border(2.dp, gold, CircleShape).padding(4.dp)) { AvatarImage(name, image, size) }
+    } else AvatarImage(name, image, size)
+}
+
+@Composable
+private fun AvatarImage(name: String?, image: String?, size: Dp) {
     val url = resolveUrl(image)
     if (url != null && !url.contains("/assets/")) {
-        AsyncImage(url, name, Modifier.size(size).clip(CircleShape), contentScale = ContentScale.Crop)
+        AsyncImage(
+            url, name, Modifier.size(size).clip(CircleShape),
+            alignment = Alignment.TopCenter, contentScale = ContentScale.Crop,
+        )
     } else {
         val initials = (name ?: "?").trim().split(" ").filter { it.isNotBlank() }.take(2).joinToString("") { it.take(1).uppercase() }
-        Box(Modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-            Text(initials.ifBlank { "?" }, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+        Box(Modifier.size(size).clip(CircleShape).background(Brand.cta), contentAlignment = Alignment.Center) {
+            val large = size >= LARGE_AVATAR
+            Text(
+                initials.ifBlank { "?" },
+                style = if (large) MaterialTheme.typography.titleLarge else MaterialTheme.typography.titleSmall,
+                color = Brand.onCta,
+            )
         }
     }
 }
+
+private val LARGE_AVATAR = 56.dp
 
 /** Sanitised server HTML (blog bodies, fatwa answers) as native text with tappable links. */
 @Composable

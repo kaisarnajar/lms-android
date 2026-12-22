@@ -49,13 +49,15 @@ val AcademyTypography = Typography(
     displaySmall = base.displaySmall.copy(fontFamily = SerifFamily, fontWeight = FontWeight.SemiBold),
     headlineLarge = base.headlineLarge.copy(fontFamily = SerifFamily, fontWeight = FontWeight.SemiBold),
     headlineMedium = base.headlineMedium.copy(fontFamily = SerifFamily, fontWeight = FontWeight.SemiBold, fontSize = 26.sp),
-    // Below the page title the website's headings are Poppins bold (its font-serif maps to Poppins); Source Serif is
-    // kept for the hero and page titles, as on the website's PageHero.
+    // Every heading down to a card's title is Source Serif, as the website's font-serif; labels stay in Poppins.
     headlineSmall = base.headlineSmall.copy(
-        fontFamily = SansFamily, fontWeight = FontWeight.SemiBold, fontSize = 22.sp,
+        fontFamily = SerifFamily, fontWeight = FontWeight.SemiBold, fontSize = 24.sp,
     ),
-    titleLarge = base.titleLarge.copy(fontFamily = SansFamily, fontWeight = FontWeight.SemiBold, fontSize = 19.sp),
-    titleMedium = base.titleMedium.copy(fontFamily = SansFamily, fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
+    titleLarge = base.titleLarge.copy(fontFamily = SerifFamily, fontWeight = FontWeight.SemiBold, fontSize = 20.sp),
+    titleMedium = base.titleMedium.copy(
+        fontFamily = SerifFamily, fontWeight = FontWeight.SemiBold, fontSize = 17.sp, lineHeight = 22.sp,
+        letterSpacing = 0.sp,
+    ),
     titleSmall = base.titleSmall.copy(fontFamily = SansFamily, fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
     bodyLarge = base.bodyLarge.copy(fontFamily = SansFamily, fontSize = 15.sp, lineHeight = 24.sp),
     bodyMedium = base.bodyMedium.copy(fontFamily = SansFamily, fontSize = 14.sp, lineHeight = 21.sp),
@@ -65,21 +67,21 @@ val AcademyTypography = Typography(
     labelSmall = base.labelSmall.copy(fontFamily = SansFamily, fontWeight = FontWeight.Medium, fontSize = 11.sp),
 )
 
-/** The website's split section title (SplitSectionTitle): bold, uppercase, slightly spaced. */
+/** The website's split section title (SplitSectionTitle, `.section-title-split`): serif, slightly tightened. */
 val SectionTitleStyle = TextStyle(
-    fontFamily = SansFamily,
+    fontFamily = SerifFamily,
     fontWeight = FontWeight.SemiBold,
-    fontSize = 18.sp,
-    lineHeight = 24.sp,
-    letterSpacing = 0.06.em,
+    fontSize = 26.sp,
+    lineHeight = 32.sp,
+    letterSpacing = (-0.02).em,
 )
 
-/** Small-caps style label used above sections and on the inspiration card. */
+/** The website's `.section-kicker`: the small gold capitals above a section title. */
 val OverlineStyle = TextStyle(
     fontFamily = SansFamily,
     fontWeight = FontWeight.SemiBold,
     fontSize = 11.sp,
-    letterSpacing = 0.14.em,
+    letterSpacing = 0.16.em,
 )
 
 /**

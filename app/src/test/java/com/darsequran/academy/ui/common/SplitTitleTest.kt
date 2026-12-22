@@ -8,14 +8,14 @@ class SplitTitleTest {
     @Test
     fun theLastWordIsTheAccentAsOnTheWebsite() {
         val t = splitTitle("Featured courses", Color.Red)
-        assertEquals("FEATURED COURSES", t.text)
+        assertEquals("Featured courses", t.text)
         assertEquals(1, t.spanStyles.size)
-        assertEquals("COURSES", t.text.substring(t.spanStyles[0].start, t.spanStyles[0].end))
+        assertEquals("courses", t.text.substring(t.spanStyles[0].start, t.spanStyles[0].end))
     }
 
     @Test
     fun aOneWordTitleIsAllAccent() {
         val t = splitTitle("Announcements", Color.Red)
-        assertEquals(0 to "ANNOUNCEMENTS".length, t.spanStyles[0].start to t.spanStyles[0].end)
+        assertEquals(0 to "Announcements".length, t.spanStyles[0].start to t.spanStyles[0].end)
     }
 }
