@@ -18,6 +18,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -195,6 +196,15 @@ fun GoldRule(width: Dp = 36.dp) {
 @Composable
 fun Overline(text: String, color: Color = Brand.gold, modifier: Modifier = Modifier) {
     Text(text.uppercase(), style = OverlineStyle, color = color, modifier = modifier)
+}
+
+/** An icon on a soft square of the accent colour, as the website's feature and profile cards. */
+@Composable
+fun IconTile(icon: ImageVector, modifier: Modifier = Modifier) {
+    Box(
+        modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.primaryContainer),
+        contentAlignment = Alignment.Center,
+    ) { Icon(icon, null, tint = Brand.gold, modifier = Modifier.size(24.dp)) }
 }
 
 /** Card: white surface, hairline outline and a soft shadow, like the website's card-elevated. */
@@ -537,6 +547,16 @@ fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
 /** The website's primary button: solid emerald with white text. */
 @Composable
 fun ctaButtonColors() = ButtonDefaults.buttonColors(containerColor = Brand.cta, contentColor = Brand.onCta)
+
+/** The website's `btn-gold-outline`: the quieter action beside or under a section. */
+@Composable
+fun GoldOutlineButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    OutlinedButton(
+        onClick, modifier.fillMaxWidth().height(48.dp),
+        border = BorderStroke(1.5.dp, Brand.gold),
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = Brand.gold),
+    ) { Text(text, style = MaterialTheme.typography.labelLarge) }
+}
 
 /** The gold button on an emerald hero (`bg-gold-bright`, deep emerald text). */
 @Composable

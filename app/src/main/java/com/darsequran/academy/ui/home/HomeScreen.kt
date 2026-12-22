@@ -3,11 +3,9 @@ package com.darsequran.academy.ui.home
 import com.darsequran.academy.ui.account.ResendState
 import com.darsequran.academy.ui.account.resendLabel
 import com.darsequran.academy.ui.account.resendOutcome
-import com.darsequran.academy.ui.common.ctaButtonColors
 import com.darsequran.academy.ui.theme.HeroUnderStatusBar
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -36,7 +34,6 @@ import androidx.compose.material.icons.rounded.HourglassTop
 import androidx.compose.material.icons.rounded.MarkEmailUnread
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Payments
-import androidx.compose.material.icons.rounded.School
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
@@ -52,8 +49,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontStyle
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
@@ -69,16 +64,15 @@ import com.darsequran.academy.data.remote.Course
 import com.darsequran.academy.data.remote.Enrollment
 import com.darsequran.academy.data.remote.Fatwa
 import com.darsequran.academy.data.remote.HomeResponse
-import com.darsequran.academy.data.remote.Inspiration
 import com.darsequran.academy.data.remote.SiteAnnouncement
 import com.darsequran.academy.data.repo.AcademyRepository
 import com.darsequran.academy.data.repo.AuthRepository
 import com.darsequran.academy.data.repo.orNull
 import com.darsequran.academy.ui.common.ReloadOnReturn
 import com.darsequran.academy.ui.common.AppCard
-import com.darsequran.academy.ui.common.ArabicText
 import com.darsequran.academy.ui.common.Avatar
 import com.darsequran.academy.ui.common.ErrorState
+import com.darsequran.academy.ui.common.GoldOutlineButton
 import com.darsequran.academy.ui.common.HeroBox
 import com.darsequran.academy.ui.common.Overline
 import com.darsequran.academy.ui.common.PriceLine
@@ -99,11 +93,8 @@ import com.darsequran.academy.ui.common.feePeriod
 import com.darsequran.academy.ui.common.monthlyFeeDue
 import com.darsequran.academy.data.remote.EnrollmentStatus
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.rounded.Star
-import androidx.compose.material.icons.rounded.StarOutline
 import androidx.compose.material3.TextButton
 import com.darsequran.academy.data.remote.LibraryItem
-import com.darsequran.academy.data.remote.Review
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
@@ -222,6 +213,16 @@ class HomeViewModel(private val repo: AcademyRepository, private val auth: AuthR
     }
 }
 
+/** The pages Home's section headings and visitor sections lead to. */
+data class HomeLinks(
+    val announcements: () -> Unit,
+    val blog: () -> Unit,
+    val fatwas: () -> Unit,
+    val askFatwa: () -> Unit,
+    val contact: () -> Unit,
+    val about: () -> Unit,
+)
+
 // Baselined for its size before the library and testimonials callbacks changed its signature.
 @Suppress("FunctionNaming", "LongMethod", "CyclomaticComplexMethod")
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
@@ -236,7 +237,6 @@ fun HomeScreen(
     onOpenBook: (String) -> Unit,
     onOpenAnnouncement: (String) -> Unit,
     onSeeCourses: () -> Unit,
-    onSeeExplore: () -> Unit,
     onSeeBookstore: () -> Unit,
     onSignIn: () -> Unit,
     onEditProfile: () -> Unit,
@@ -244,14 +244,17 @@ fun HomeScreen(
     onOpenLibraryItem: (String) -> Unit,
     onSeeLibrary: () -> Unit,
     onWriteReview: () -> Unit,
+    links: HomeLinks,
     vm: HomeViewModel = viewModel(factory = vmFactory { HomeViewModel(it.repo, it.auth) }),
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
     ReloadOnReturn(vm::reload)
 
     PullToRefreshBox(isRefreshing = state.refreshing, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
-            item { HomeHero(state.session, state.unread, state.content?.dailyInspiration, onOpenNotifications, onSignIn) }
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {
+            item {
+                HomeHero(state.session, state.unread, onOpenNotifications, onSignIn, onSeeCourses, links.contact)
+            }
 
             val content = state.content
             if (content == null) {
@@ -278,27 +281,31 @@ fun HomeScreen(
             }
 
             if (state.session != null && state.enrollments.isNotEmpty()) {
-                item { Spacer(Modifier.height(24.dp)); SectionHeader("My courses", action = "All", onAction = onSeeCourses) }
+                item {
+                    Spacer(Modifier.height(24.dp))
+                    SectionHeader("My Courses", action = "All", onAction = onSeeCourses)
+                }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(state.enrollments, key = { it.id }) { e -> MyCourseCard(e) { if (EnrollmentStatus.opensLearn(e.status)) onOpenLearn(e) else onOpenCourse(e.courseId) } }
                     }
                 }
-            } else if (state.session == null) {
-                item { JoinCard(onSignIn, onSeeCourses) }
             }
 
-            if (content.announcements.isNotEmpty()) {
-                item { Spacer(Modifier.height(20.dp)); SectionHeader("Announcements", action = "All", onAction = onSeeExplore) }
-                item {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        items(content.announcements, key = { it.id }) { AnnouncementCard(it) { onOpenAnnouncement(it.id) } }
-                    }
-                }
+            val visitor = state.session == null
+            if (visitor) excellence()
+            content.dailyInspiration?.let {
+                item { InspirationCard(it, Modifier.padding(start = 20.dp, end = 20.dp, top = 32.dp)) }
             }
 
             if (content.courses.isNotEmpty()) {
-                item { Spacer(Modifier.height(12.dp)); SectionHeader("Featured courses", action = "Catalogue", onAction = onSeeCourses) }
+                item {
+                    Spacer(Modifier.height(32.dp))
+                    SectionHeader(
+                        "Our Courses", kicker = "Learn with us",
+                        action = "View all", onAction = onSeeCourses,
+                    )
+                }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(content.courses, key = { it.id }) { CourseTile(it) { onOpenCourse(it.id) } }
@@ -306,24 +313,44 @@ fun HomeScreen(
                 }
             }
 
-            if (content.blogPosts.isNotEmpty()) {
-                item { Spacer(Modifier.height(12.dp)); SectionHeader("From the blog", action = "More", onAction = onSeeExplore) }
-                items(content.blogPosts.take(3), key = { "b" + it.id }) { post ->
-                    BlogRow(post, Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) { onOpenBlogPost(post.id) }
+            if (content.announcements.isNotEmpty()) {
+                item {
+                    Spacer(Modifier.height(32.dp))
+                    SectionHeader(
+                        "Academy Announcements", kicker = "Stay informed",
+                        action = "View all", onAction = links.announcements,
+                    )
+                }
+                item {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        items(content.announcements, key = { it.id }) { AnnouncementCard(it) { onOpenAnnouncement(it.id) } }
+                    }
                 }
             }
 
-            if (content.fatwas.isNotEmpty()) {
-                item { Spacer(Modifier.height(18.dp)); SectionHeader("Recent fatwas", action = "More", onAction = onSeeExplore) }
-                items(content.fatwas.take(3), key = { "f" + it.id }) { fatwa ->
-                    FatwaRow(fatwa, Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) { onOpenFatwa(fatwa.id) }
+            if (content.blogPosts.isNotEmpty()) {
+                item {
+                    Spacer(Modifier.height(32.dp))
+                    SectionHeader(
+                        "Latest Articles", kicker = "From the academy",
+                        action = "View all", onAction = links.blog,
+                    )
+                }
+                items(content.blogPosts.take(3), key = { "b" + it.id }) { post ->
+                    BlogRow(post, Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) { onOpenBlogPost(post.id) }
                 }
             }
 
             if (content.libraryItems.isNotEmpty()) libraryItems(content.libraryItems, onOpenLibraryItem, onSeeLibrary)
 
             if (content.books.isNotEmpty()) {
-                item { Spacer(Modifier.height(18.dp)); SectionHeader("Bookstore", action = "Shop", onAction = onSeeBookstore) }
+                item {
+                    Spacer(Modifier.height(32.dp))
+                    SectionHeader(
+                        "Recommended Books", kicker = "Bookstore",
+                        action = "Shop", onAction = onSeeBookstore,
+                    )
+                }
                 item {
                     LazyRow(contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         items(content.books, key = { it.id }) { BookTile(it) { onOpenBook(it.id) } }
@@ -331,7 +358,23 @@ fun HomeScreen(
                 }
             }
 
+            // Always here, as on the website: with no published answers yet, a question can still be asked.
+            item {
+                Spacer(Modifier.height(32.dp))
+                SectionHeader(
+                    "Fatwa Section", kicker = "Ask the scholars",
+                    description = "Clear, trustworthy answers to your questions about Islam.",
+                    action = "View all", onAction = links.fatwas,
+                )
+            }
+            items(content.fatwas.take(3), key = { "f" + it.id }) { fatwa ->
+                FatwaRow(fatwa, Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) { onOpenFatwa(fatwa.id) }
+            }
+            item { AskScholarsButton(links.askFatwa) }
+
+            if (visitor) aboutAcademy(links.about)
             testimonials(content.reviews, onWriteReview)
+            if (visitor) learningAreas(onSeeCourses)
         }
     }
 }
@@ -339,7 +382,14 @@ fun HomeScreen(
 // ---------------------------------------------------------------- parts
 
 @Composable
-private fun HomeHero(session: Session?, unread: Int, inspiration: Inspiration?, onNotifications: () -> Unit, onSignIn: () -> Unit) {
+private fun HomeHero(
+    session: Session?,
+    unread: Int,
+    onNotifications: () -> Unit,
+    onSignIn: () -> Unit,
+    onCourses: () -> Unit,
+    onContact: () -> Unit,
+) {
     HeroUnderStatusBar()
     HeroBox(Modifier.fillMaxWidth()) {
         Column(Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 20.dp)) {
@@ -371,36 +421,7 @@ private fun HomeHero(session: Session?, unread: Int, inspiration: Inspiration?, 
                     )
                 }
             }
-            if (inspiration != null) {
-                Spacer(Modifier.height(18.dp))
-                InspirationCard(inspiration, Modifier.padding(end = 12.dp))
-            }
-        }
-    }
-}
-
-@Composable
-fun InspirationCard(inspiration: Inspiration, modifier: Modifier = Modifier) {
-    val shape = MaterialTheme.shapes.large
-    Column(
-        modifier.fillMaxWidth().clip(shape).background(Color.White.copy(alpha = 0.06f))
-            .border(1.dp, Brand.goldSoft.copy(alpha = 0.55f), shape).padding(horizontal = 18.dp, vertical = 16.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Overline(if (inspiration.kind == "HADITH") "Hadith of the day" else "Verse of the day", color = Brand.goldSoft)
-        // Nastaleeq's marks rise well above the cap height; leave them room.
-        Spacer(Modifier.height(18.dp))
-        ArabicText(inspiration.arabicText, color = Brand.onHero, size = 24)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            inspiration.englishTranslation,
-            style = MaterialTheme.typography.bodyMedium.copy(fontStyle = FontStyle.Italic, fontFamily = MaterialTheme.typography.titleLarge.fontFamily),
-            color = Brand.onHero.copy(alpha = 0.9f),
-            textAlign = TextAlign.Center,
-        )
-        inspiration.reference?.let {
-            Spacer(Modifier.height(8.dp))
-            Text("— $it", style = MaterialTheme.typography.labelMedium, color = Brand.goldSoft)
+            if (session == null) VisitorHero(onCourses, onContact)
         }
     }
 }
@@ -428,27 +449,6 @@ private fun ActionCardView(action: ActionCard, modifier: Modifier, onClick: () -
 
 @Composable
 private fun ActionIcon(icon: ImageVector) = Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
-
-@Composable
-private fun JoinCard(onSignIn: () -> Unit, onBrowse: () -> Unit) {
-    AppCard(Modifier.fillMaxWidth().padding(20.dp), color = MaterialTheme.colorScheme.primaryContainer) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(Icons.Rounded.School, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(32.dp))
-            Spacer(Modifier.width(14.dp))
-            Column(Modifier.weight(1f)) {
-                Text("Learn with the academy", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                Text("Quran, Tajweed, Fiqh and more with qualified teachers.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-            }
-        }
-        Spacer(Modifier.height(14.dp))
-        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            androidx.compose.material3.Button(
-                onClick = onSignIn, modifier = Modifier.weight(1f), colors = ctaButtonColors(),
-            ) { Text("Sign in") }
-            androidx.compose.material3.OutlinedButton(onClick = onBrowse, modifier = Modifier.weight(1f)) { Text("Browse courses") }
-        }
-    }
-}
 
 @Composable
 private fun MyCourseCard(enrollment: Enrollment, onClick: () -> Unit) {
@@ -538,6 +538,12 @@ fun FatwaRow(fatwa: Fatwa, modifier: Modifier = Modifier, onClick: () -> Unit) {
     }
 }
 
+/** The website's "Ask a question" button that closes the Fatwa section. */
+@Composable
+private fun AskScholarsButton(onAsk: () -> Unit) {
+    GoldOutlineButton("Ask a question", onAsk, Modifier.padding(horizontal = 20.dp, vertical = 12.dp))
+}
+
 @Composable
 fun BookTile(book: Book, modifier: Modifier = Modifier.width(150.dp), onClick: () -> Unit) {
     Column(modifier.clickable(onClick = onClick)) {
@@ -553,14 +559,15 @@ fun BookTile(book: Book, modifier: Modifier = Modifier.width(150.dp), onClick: (
 // ------------------------------------------------- library and testimonials (the website's homepage sections)
 
 private const val CARD_IMAGE_RATIO = 16f / 9f
-private const val MAX_STARS = 5
 
 /** The website's FeaturedResources: "Study Materials" from the digital library. */
 private fun LazyListScope.libraryItems(items: List<LibraryItem>, onOpen: (String) -> Unit, onSeeAll: () -> Unit) {
     item {
-        Spacer(Modifier.height(18.dp))
-        SectionHeader("Study Materials", action = "View all", onAction = onSeeAll)
-        SectionIntro("Books and study materials from the academy digital library.")
+        Spacer(Modifier.height(32.dp))
+        SectionHeader(
+            "Study Materials", kicker = "Digital library",
+            action = "View all", onAction = onSeeAll,
+        )
     }
     item {
         LazyRow(
@@ -570,49 +577,6 @@ private fun LazyListScope.libraryItems(items: List<LibraryItem>, onOpen: (String
             items(items, key = { "l" + it.id }) { LibraryCard(it) { onOpen(it.id) } }
         }
     }
-}
-
-/** The website's StudentTestimonials: approved reviews, or an invitation to write the first. */
-private fun LazyListScope.testimonials(reviews: List<Review>, onWriteReview: () -> Unit) {
-    item {
-        Spacer(Modifier.height(18.dp))
-        SectionHeader("What our students say", action = "Write Review", onAction = onWriteReview)
-        SectionIntro(
-            "Hear from learners across Jammu & Kashmir and beyond who study Quran, Tajweed, and Islamic " +
-                "sciences with us online.",
-        )
-    }
-    if (reviews.isEmpty()) {
-        item {
-            Text(
-                "Be the first to share your experience — your review may appear here after admin approval.",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 16.dp),
-            )
-        }
-        return
-    }
-    item {
-        LazyRow(
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            items(reviews, key = { "r" + it.id }) { TestimonialCard(it) }
-        }
-    }
-}
-
-@Suppress("FunctionNaming") // a composable, named like one
-@Composable
-private fun SectionIntro(text: String) {
-    Text(
-        text,
-        style = MaterialTheme.typography.bodySmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 20.dp, end = 20.dp, top = 8.dp),
-    )
 }
 
 @Suppress("FunctionNaming") // a composable, named like one
@@ -640,41 +604,6 @@ private fun LibraryCard(item: LibraryItem, onClick: () -> Unit) {
                 Spacer(Modifier.height(6.dp))
                 Text(facts.joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = Brand.gold)
             }
-        }
-    }
-}
-
-@Suppress("FunctionNaming") // a composable, named like one
-@Composable
-private fun TestimonialCard(review: Review) {
-    AppCard(Modifier.width(280.dp)) {
-        Row(Modifier.align(Alignment.CenterHorizontally)) {
-            repeat(MAX_STARS) { i ->
-                Icon(
-                    if (i < review.rating) Icons.Rounded.Star else Icons.Rounded.StarOutline,
-                    null,
-                    tint = if (i < review.rating) Brand.gold else MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.size(18.dp),
-                )
-            }
-        }
-        Spacer(Modifier.height(10.dp))
-        Text(
-            "“${review.quote}”",
-            style = MaterialTheme.typography.bodyMedium,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.fillMaxWidth(),
-        )
-        Spacer(Modifier.height(14.dp))
-        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Avatar(review.name, null)
-            Spacer(Modifier.height(8.dp))
-            review.name?.let { Text(it, style = MaterialTheme.typography.titleSmall) }
-            review.location?.let {
-                val muted = MaterialTheme.colorScheme.onSurfaceVariant
-                Text(it, style = MaterialTheme.typography.labelSmall, color = muted)
-            }
-            review.course?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Brand.gold) }
         }
     }
 }

@@ -52,6 +52,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -105,6 +106,8 @@ import com.darsequran.academy.ui.explore.LibraryItemScreen
 import com.darsequran.academy.ui.explore.LibraryListScreen
 import com.darsequran.academy.ui.explore.TeacherScreen
 import com.darsequran.academy.ui.explore.TeachersScreen
+import com.darsequran.academy.ui.common.WhatsAppButton
+import com.darsequran.academy.ui.home.HomeLinks
 import com.darsequran.academy.ui.home.HomeScreen
 import com.darsequran.academy.ui.pay.PayScreen
 import com.darsequran.academy.ui.common.LinkTarget
@@ -266,6 +269,7 @@ private fun AppContent(nav: NavHostController, shell: Shell) {
             ) {
                 // ---- tabs
                 composable<HomeTab> {
+                    Box {
                     HomeScreen(
                         onOpenCourse = { nav.navigate(CourseRoute(it)) },
                         onOpenLearn = { nav.navigate(LearnRoute(it.courseId, it.course?.title ?: "Course")) },
@@ -276,7 +280,6 @@ private fun AppContent(nav: NavHostController, shell: Shell) {
                         onOpenBook = { nav.navigate(BookRoute(it)) },
                         onOpenAnnouncement = { nav.navigate(AnnouncementRoute(it)) },
                         onSeeCourses = { nav.switchTab(CoursesTab) },
-                        onSeeExplore = { nav.switchTab(ExploreTab) },
                         onSeeBookstore = { nav.navigate(BookstoreRoute) },
                         onSignIn = { nav.navigate(SignInRoute) },
                         onEditProfile = { nav.navigate(EditProfileRoute) },
@@ -284,7 +287,17 @@ private fun AppContent(nav: NavHostController, shell: Shell) {
                         onOpenLibraryItem = { nav.navigate(LibraryItemRoute(it)) },
                         onSeeLibrary = { nav.navigate(LibraryRoute) },
                         onWriteReview = { signedIn { nav.navigate(ReviewsRoute) } },
+                        links = HomeLinks(
+                            announcements = { nav.navigate(AnnouncementsRoute) },
+                            blog = { nav.navigate(BlogRoute) },
+                            fatwas = { nav.navigate(FatwaRoute) },
+                            askFatwa = { nav.navigate(AskFatwaRoute) },
+                            contact = { nav.navigate(ContactRoute) },
+                            about = { nav.navigate(AboutRoute) },
+                        ),
                     )
+                    WhatsAppButton(config?.brand?.contact, Modifier.align(Alignment.BottomEnd).padding(16.dp))
+                    }
                 }
                 composable<CoursesTab> {
                     CoursesScreen(
