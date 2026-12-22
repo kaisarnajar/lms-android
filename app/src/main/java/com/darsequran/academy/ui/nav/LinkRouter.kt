@@ -32,7 +32,7 @@ internal fun routeForHref(href: String, shell: Shell): HrefDestination? {
 
 /** The website's public pages that have a screen in the app; "/fatwa/ask" is the form, not a fatwa called "ask". */
 private fun routeForPublicHref(parts: List<String>): Any? {
-    val id = parts.getOrNull(1) ?: return if (parts == listOf("bookstore")) BookstoreRoute else null
+    val id = parts.getOrNull(1) ?: return pageForPublicPath(parts.firstOrNull())
     return when (parts[0]) {
         "blog" -> BlogPostRoute(id)
         "fatwa" -> if (id == "ask") AskFatwaRoute else FatwaDetailRoute(id)
@@ -43,6 +43,15 @@ private fun routeForPublicHref(parts: List<String>): Any? {
         "bookstore" -> if (id == "orders") OrdersRoute else BookRoute(id)
         else -> null
     }
+}
+
+/** Pages without an id in their address. */
+private fun pageForPublicPath(name: String?): Any? = when (name) {
+    "bookstore" -> BookstoreRoute
+    "about" -> AboutRoute
+    "faq" -> FaqRoute
+    "contact" -> ContactRoute
+    else -> null
 }
 
 /** The student's own pages ("/profile/..."); the profile itself is the Account tab. */

@@ -3,10 +3,6 @@ package com.darsequran.academy.ui.account
 import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,16 +11,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -33,8 +26,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowForward
+import androidx.compose.material.icons.automirrored.rounded.HelpOutline
 import androidx.compose.material.icons.automirrored.rounded.Logout
-import androidx.compose.material.icons.rounded.CameraAlt
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Contrast
 import androidx.compose.material.icons.rounded.DeleteForever
@@ -54,9 +47,7 @@ import androidx.compose.material.icons.rounded.ShoppingBag
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.SupportAgent
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
@@ -69,7 +60,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -78,16 +68,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.darsequran.academy.BuildConfig
-import com.darsequran.academy.R
 import com.darsequran.academy.data.ApiResult
 import com.darsequran.academy.data.SessionStore
 import com.darsequran.academy.data.map
@@ -104,14 +91,11 @@ import com.darsequran.academy.data.repo.AuthRepository
 import com.darsequran.academy.data.repo.orNull
 import com.darsequran.academy.ui.auth.PasswordField
 import com.darsequran.academy.ui.common.AppCard
-import com.darsequran.academy.ui.common.Avatar
 import com.darsequran.academy.ui.common.BackTopBar
 import com.darsequran.academy.ui.common.Banner
 import com.darsequran.academy.ui.common.EmptyState
 import com.darsequran.academy.ui.common.ErrorState
 import com.darsequran.academy.ui.common.FilterPill
-import com.darsequran.academy.ui.common.HeroBox
-import com.darsequran.academy.ui.common.heroButtonColors
 import com.darsequran.academy.ui.common.Load
 import com.darsequran.academy.ui.common.LoadContent
 import com.darsequran.academy.ui.common.LoadingBox
@@ -136,9 +120,7 @@ import com.darsequran.academy.ui.common.vmFactory
 import com.darsequran.academy.ui.common.LoaderViewModel
 import com.darsequran.academy.ui.common.ChoicePill
 import com.darsequran.academy.ui.common.Dropdown
-import com.darsequran.academy.ui.common.readImage
 import com.darsequran.academy.ui.theme.Brand
-import com.darsequran.academy.ui.theme.HeroUnderStatusBar
 import com.darsequran.academy.ui.common.rememberContainer
 import com.darsequran.academy.data.remote.Roles
 import kotlinx.coroutines.async
@@ -174,6 +156,8 @@ class AccountViewModel(private val auth: AuthRepository, private val repo: Acade
     fun setTheme(value: String) = viewModelScope.launch { sessionStore.setTheme(value) }
 }
 
+// Baselined for its size before the FAQ entry changed its signature.
+@Suppress("LongMethod", "CyclomaticComplexMethod")
 @Composable
 fun AccountScreen(
     onSignIn: () -> Unit,
@@ -188,6 +172,7 @@ fun AccountScreen(
     onDeleteAccount: () -> Unit,
     onContact: () -> Unit,
     onAbout: () -> Unit,
+    onFaq: () -> Unit,
     onServer: (() -> Unit)? = null,
     vm: AccountViewModel = viewModel(factory = vmFactory { AccountViewModel(it.auth, it.repo, it.sessionStore) }),
 ) {
@@ -203,44 +188,7 @@ fun AccountScreen(
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
         item {
-            HeroUnderStatusBar()
-            HeroBox(Modifier.fillMaxWidth()) {
-                Column(Modifier.windowInsetsPadding(WindowInsets.statusBars).padding(20.dp).padding(top = 8.dp)) {
-                    if (session == null) {
-                        Image(painterResource(R.drawable.logo), null, Modifier.size(64.dp).clip(CircleShape).background(Color.White))
-                        Spacer(Modifier.height(14.dp))
-                        Text("Your academy account", style = MaterialTheme.typography.headlineSmall, color = Brand.onHero)
-                        Text("Sign in to apply for courses, pay fees and follow your progress.", style = MaterialTheme.typography.bodyMedium, color = Brand.onHero.copy(alpha = 0.85f))
-                        Spacer(Modifier.height(16.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                            androidx.compose.material3.Button(onSignIn, colors = heroButtonColors()) { Text("Sign in") }
-                            androidx.compose.material3.OutlinedButton(onRegister) { Text("Create account", color = Brand.onHero) }
-                        }
-                    } else {
-                        val user = session!!.user
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Avatar(profile?.name ?: user.name, profile?.image ?: user.image, 64.dp)
-                            Spacer(Modifier.width(16.dp))
-                            Column(Modifier.weight(1f)) {
-                                Text(profile?.name ?: user.name ?: "Student", style = MaterialTheme.typography.headlineSmall, color = Brand.onHero, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(user.email, style = MaterialTheme.typography.bodySmall, color = Brand.onHero.copy(alpha = 0.8f))
-                                roleLabel(user.role)?.let {
-                                    Spacer(Modifier.height(6.dp))
-                                    Text(it, style = MaterialTheme.typography.labelLarge, color = Brand.goldSoft)
-                                }
-                                (profile?.registrationNumber ?: user.registrationNumber)?.let {
-                                    Spacer(Modifier.height(6.dp))
-                                    Text(it, style = MaterialTheme.typography.labelLarge, color = Brand.goldSoft)
-                                }
-                            }
-                        }
-                        if (profile?.profileComplete == false) {
-                            Spacer(Modifier.height(14.dp))
-                            Banner("Complete your profile to enrol in courses.", Tone.Warning, Modifier.clickable(onClick = onEditProfile))
-                        }
-                    }
-                }
-            }
+            AccountHeader(session?.user, profile, onSignIn, onRegister, onEditProfile)
         }
 
         // As on the website's profile pages, an unverified e-mail is flagged with a way to resend the link.
@@ -273,6 +221,7 @@ fun AccountScreen(
         item { Group("Academy") }
         item { Entry(Icons.Rounded.SupportAgent, "Contact us", onContact) }
         item { Entry(Icons.Rounded.Info, "About the academy", onAbout) }
+        item { Entry(Icons.AutoMirrored.Rounded.HelpOutline, "Questions & answers", onFaq) }
         item { Entry(Icons.Rounded.Policy, "Privacy policy", { openWeb(context, config?.policies?.privacyPolicyUrl ?: "/privacy-policy") }) }
         item { Entry(Icons.Rounded.Gavel, "Terms & conditions", { openWeb(context, config?.policies?.termsUrl ?: "/terms-and-conditions") }) }
         if (session != null) {
@@ -690,38 +639,6 @@ private fun ContactLine(icon: ImageVector, text: String, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, null, tint = Brand.gold); Spacer(Modifier.width(12.dp)); Text(text, style = MaterialTheme.typography.bodyLarge)
     }
-}
-
-// ===================================================================== about
-
-@Composable
-fun AboutScreen(onBack: () -> Unit, onTeachers: () -> Unit) {
-    val context = LocalContext.current
-    Scaffold(topBar = { BackTopBar("About", onBack) }) { padding ->
-        Column(Modifier.padding(padding).verticalScroll(rememberScrollState())) {
-            HeroBox(Modifier.fillMaxWidth()) {
-                Column(Modifier.fillMaxWidth().padding(28.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Image(painterResource(R.drawable.logo), null, Modifier.size(84.dp).clip(CircleShape).background(Color.White))
-                    Spacer(Modifier.height(14.dp))
-                    Text("Darse Quran Academy", style = MaterialTheme.typography.headlineSmall, color = Brand.onHero)
-                    com.darsequran.academy.ui.common.ArabicText("خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", color = Brand.goldSoft, size = 22)
-                    Text("The best among you are those who learn the Quran and teach it.", style = MaterialTheme.typography.bodySmall, color = Brand.onHero.copy(alpha = 0.85f))
-                }
-            }
-            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Text("Darse Quran Academy teaches the Quran, Tajweed, Islamic jurisprudence, Hadith and the Arabic language with qualified teachers, online and in person, for students of every age.", style = MaterialTheme.typography.bodyLarge)
-                PrimaryButton("Meet our teachers", onTeachers)
-                com.darsequran.academy.ui.common.SecondaryButton("Visit the website", { openWeb(context, "/about") })
-            }
-        }
-    }
-}
-
-private fun roleLabel(role: String?): String? = when (role) {
-    Roles.ADMIN -> "Administrator"
-    Roles.DEVELOPER -> "Developer"
-    Roles.TEACHER -> "Teacher"
-    else -> null
 }
 
 private const val ACCOUNT_DELETED = "Your account has been deleted. JazakAllahu khairan for learning with us."

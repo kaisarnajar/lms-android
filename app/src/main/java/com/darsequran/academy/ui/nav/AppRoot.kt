@@ -71,7 +71,8 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.toRoute
 import com.darsequran.academy.data.remote.AppConfig
 import com.darsequran.academy.data.repo.orNull
-import com.darsequran.academy.ui.account.AboutScreen
+import com.darsequran.academy.ui.about.AboutScreen
+import com.darsequran.academy.ui.about.FaqScreen
 import com.darsequran.academy.ui.account.AccountScreen
 import com.darsequran.academy.ui.account.ChangePasswordScreen
 import com.darsequran.academy.ui.account.ContactScreen
@@ -325,6 +326,7 @@ private fun AppContent(nav: NavHostController, shell: Shell) {
                         onWaivers = { nav.navigate(WaiversRoute) }, onReviews = { nav.navigate(ReviewsRoute) }, onOrders = { nav.navigate(OrdersRoute) },
                         onNotifications = { nav.navigate(NotificationsRoute) }, onChangePassword = { nav.navigate(ChangePasswordRoute) },
                         onDeleteAccount = { nav.navigate(DeleteAccountRoute) }, onContact = { nav.navigate(ContactRoute) }, onAbout = { nav.navigate(AboutRoute) },
+                        onFaq = { nav.navigate(FaqRoute) },
                         // Only the debug build can switch servers; the release build has just production.
                         onServer = if (BuildConfig.DEBUG) ({ nav.navigate(ServerRoute) }) else null,
                     )
@@ -426,7 +428,13 @@ private fun AppContent(nav: NavHostController, shell: Shell) {
                 composable<DeleteAccountRoute> { DeleteAccountScreen(nav::popBackStack) { nav.switchTab(HomeTab) } }
                 composable<ContactRoute> { ContactScreen(nav::popBackStack) }
                 if (BuildConfig.DEBUG) composable<ServerRoute> { ServerScreen(nav::popBackStack) }
-                composable<AboutRoute> { AboutScreen(nav::popBackStack) { nav.navigate(TeachersRoute) } }
+                composable<AboutRoute> {
+                    AboutScreen(
+                        nav::popBackStack,
+                        onTeachers = { nav.navigate(TeachersRoute) }, onContact = { nav.navigate(ContactRoute) },
+                    )
+                }
+                composable<FaqRoute> { FaqScreen(nav::popBackStack) { nav.navigate(ContactRoute) } }
             }
         }
     }
