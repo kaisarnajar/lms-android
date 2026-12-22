@@ -9,14 +9,12 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowForward
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -25,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -43,6 +40,8 @@ import com.darsequran.academy.ui.common.ReloadOnReturn
 import com.darsequran.academy.ui.common.SectionHeader
 import com.darsequran.academy.ui.common.academyToday
 import com.darsequran.academy.ui.manage.common.rememberLoader
+import com.darsequran.academy.ui.common.StatusChip
+import com.darsequran.academy.ui.common.Tone
 import com.darsequran.academy.ui.theme.Brand
 import com.darsequran.academy.ui.theme.HeroUnderStatusBar
 import com.darsequran.academy.data.remote.Roles
@@ -80,7 +79,7 @@ fun AdminDashboardScreen(name: String?, role: String, onOpen: (String) -> Unit) 
                     val actionRequired = DashboardLayout.actionRequired(data)
                     item { Spacer(Modifier.height(20.dp)) }
                     if (actionRequired.isNotEmpty()) {
-                        item { SectionHeader("Action Required") }
+                        item { SectionHeader("Action Required", kicker = "Admin overview") }
                         item {
                             Text(
                                 "Items that need your immediate attention.",
@@ -121,25 +120,26 @@ private fun LazyListScope.tiles(links: List<DashboardLink>, onOpen: (String) -> 
     }
 }
 
+/** The website's dashboard card: small capitals over a large serif number, or "Manage" for a tool page. */
 @Composable
 private fun SectionTile(link: DashboardLink, modifier: Modifier, onClick: () -> Unit) {
-    AppCard(
-        modifier.height(96.dp),
-        onClick = onClick,
-        contentPadding = PaddingValues(14.dp),
-        color = if (link.highlight) Brand.warningContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
-    ) {
-        val accent = if (link.highlight) Brand.warning else MaterialTheme.colorScheme.onSurfaceVariant
-        Text(link.label, style = MaterialTheme.typography.labelLarge, color = accent, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Spacer(Modifier.weight(1f))
+    AppCard(modifier.heightIn(min = 116.dp), onClick = onClick, contentPadding = PaddingValues(14.dp)) {
+        Text(
+            link.label.uppercase(),
+            style = MaterialTheme.typography.labelSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        )
+        Spacer(Modifier.height(8.dp))
         if (link.count != null && !DashboardLayout.isQuickLink(link)) {
-            Text(link.count.toString(), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.SemiBold, color = if (link.highlight) Brand.warning else MaterialTheme.colorScheme.onSurface)
-        } else {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text("Manage", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                Spacer(Modifier.padding(start = 4.dp))
-                Icon(Icons.AutoMirrored.Rounded.ArrowForward, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.height(16.dp))
+            Text(link.count.toString(), style = MaterialTheme.typography.headlineMedium)
+            if (link.highlight) {
+                Spacer(Modifier.height(6.dp))
+                StatusChip("Action needed", Tone.Warning)
             }
+        } else {
+            Overline("Manage →")
         }
     }
 }
