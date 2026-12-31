@@ -35,6 +35,9 @@ fun formatInr(paise: Long, exact: Boolean = false): String {
     return (if (paise < 0) "-₹" else "₹") + text
 }
 
+// Indian grouping: 158475 → "1,58,475".
+fun formatCount(count: Int): String = NumberFormat.getIntegerInstance(indianEnglish).format(count)
+
 /** ₹ from paise: 34900 → "₹349", 12350 → "₹123.50". */
 fun rupees(paise: Int): String = formatInr(paise.toLong())
 

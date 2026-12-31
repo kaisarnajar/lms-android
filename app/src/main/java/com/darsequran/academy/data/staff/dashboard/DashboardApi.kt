@@ -18,7 +18,7 @@ object DashboardLayout {
     /** The website's ADMIN_DASHBOARD_LINK_HREFS. */
     val quickLinkHrefs = setOf(
         "/admin/payment-settings", "/admin/finance", "/admin/transactions",
-        "/admin/coupons/finance",
+        "/admin/coupons/finance", "/admin/analytics",
     )
 
     fun isQuickLink(link: DashboardLink) = link.href in quickLinkHrefs

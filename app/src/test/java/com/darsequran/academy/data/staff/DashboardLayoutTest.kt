@@ -21,7 +21,13 @@ class DashboardLayoutTest {
                     DashboardLink("/admin/shipping-charges", "Shipping charges"),
                 ),
             ),
-            DashboardGroup("System Settings", listOf(DashboardLink("/admin/payment-settings", "Payment settings"))),
+            DashboardGroup(
+                "System Settings",
+                listOf(
+                    DashboardLink("/admin/payment-settings", "Payment settings"),
+                    DashboardLink("/admin/analytics", "Site analytics"),
+                ),
+            ),
         ),
     )
 
@@ -37,5 +43,12 @@ class DashboardLayoutTest {
         assertEquals(false, links.any { it.href == "/admin/shipping-charges" })
         assertEquals(true, DashboardLayout.isQuickLink(links.first { it.href == "/admin/finance" }))
         assertEquals(listOf("Payments & Finance", "System Settings"), DashboardLayout.groups(data).map { it.title })
+    }
+
+    @Test
+    fun siteAnalyticsIsAManageCard() {
+        val settings = DashboardLayout.groups(data).single { it.title == "System Settings" }
+        assertEquals(listOf("/admin/payment-settings", "/admin/analytics"), settings.links.map { it.href })
+        assertEquals(true, DashboardLayout.isQuickLink(settings.links.last()))
     }
 }

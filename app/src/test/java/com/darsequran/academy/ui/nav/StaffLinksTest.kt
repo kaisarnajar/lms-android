@@ -4,6 +4,7 @@ import com.darsequran.academy.ui.manage.AdminDashboardTab
 import com.darsequran.academy.ui.manage.TeachTab
 import com.darsequran.academy.data.staff.courses.Portal
 import com.darsequran.academy.ui.manage.routeForAdminHref
+import com.darsequran.academy.ui.manage.analytics.SiteAnalyticsRoute
 import com.darsequran.academy.ui.manage.bookstore.BookOrderAdminRoute
 import com.darsequran.academy.ui.manage.courses.CourseHubRoute
 import com.darsequran.academy.ui.manage.courses.GradeListRoute
@@ -26,6 +27,14 @@ class StaffLinksTest {
         assertEquals(HrefDestination(AdminDashboardTab, isTab = true), routeForHref("/admin", Shell.Admin))
         assertNull(routeForHref(adminPage, Shell.Student))
         assertNull(routeForHref(adminPage, Shell.Teacher))
+    }
+
+    @Test
+    fun siteAnalyticsOpensForAdminsAndDevelopers() {
+        val expected = HrefDestination(SiteAnalyticsRoute, underTab = AdminDashboardTab)
+        assertEquals(expected, routeForHref("/admin/analytics?range=7", Shell.Admin))
+        assertEquals(expected, routeForHref("/admin/analytics", Shell.Developer))
+        assertNull(routeForHref("/admin/analytics", Shell.Teacher))
     }
 
     @Test

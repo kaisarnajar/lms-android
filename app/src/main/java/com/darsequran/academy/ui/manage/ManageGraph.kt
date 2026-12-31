@@ -3,6 +3,8 @@ package com.darsequran.academy.ui.manage
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import com.darsequran.academy.data.staff.courses.Portal
+import com.darsequran.academy.ui.manage.analytics.SiteAnalyticsRoute
+import com.darsequran.academy.ui.manage.analytics.analyticsGraph
 import com.darsequran.academy.ui.manage.bookstore.BookAdminRoute
 import com.darsequran.academy.ui.manage.bookstore.BookOrderAdminRoute
 import com.darsequran.academy.ui.manage.content.FatwaAdminDetailRoute
@@ -69,6 +71,7 @@ fun NavGraphBuilder.manageGraph(nav: NavHostController) {
     coursesGraph(nav)
     contentGraph(nav)
     moneyGraph(nav)
+    analyticsGraph(nav)
 }
 
 /** Website admin page → the app screen that does the same job. */
@@ -96,6 +99,7 @@ val adminHrefRoutes: Map<String, Any> = mapOf(
     "/admin/shipping-charges" to ShippingChargesRoute,
     "/admin/coupons" to CouponsRoute,
     "/admin/coupons/finance" to WaiverFinanceRoute,
+    "/admin/analytics" to SiteAnalyticsRoute,
 )
 
 /** The app screen for a website admin path (a section, or one record's page), or null when the app has none. */
