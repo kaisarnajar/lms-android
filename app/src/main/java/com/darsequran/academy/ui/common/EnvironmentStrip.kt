@@ -27,14 +27,14 @@ private val StagingAmber = Color(0xFFB45309)
 
 /**
  * A thin band above everything while the debug build is on staging, so test data is never mistaken for real.
- * Tapping it opens the Server screen.
+ * Tapping it opens the Server screen, where the build has one.
  */
 @Composable
-fun EnvironmentStrip(env: AppEnvironment, onClick: () -> Unit) {
+fun EnvironmentStrip(env: AppEnvironment, onClick: (() -> Unit)?) {
     if (env == AppEnvironment.PRODUCTION) return
     Row(
         Modifier.fillMaxWidth().background(StagingAmber).windowInsetsPadding(WindowInsets.statusBars)
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 3.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,

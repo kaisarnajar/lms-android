@@ -14,7 +14,8 @@ import kotlinx.coroutines.runBlocking
 
 /**
  * A copy of the website. The release build only ever talks to production. The debug build (the developer's own,
- * never shared) starts on staging and can switch between the two in Account → Server.
+ * never shared) starts on staging and can switch between the two in Account → Server; built with `-PstagingOnly`, for
+ * QA testers, it stays on staging.
  */
 enum class AppEnvironment(
     val key: String,
@@ -31,14 +32,17 @@ enum class AppEnvironment(
 
     companion object {
         /** The servers this build may talk to. */
-        val available: List<AppEnvironment> = availableFor(BuildConfig.DEBUG)
+        val available: List<AppEnvironment> = availableFor(BuildConfig.DEBUG, BuildConfig.SERVER_SWITCH)
 
         /** Where this build starts: staging in debug, so testing never touches real data by default. */
         val default: AppEnvironment = available.last()
 
         @VisibleForTesting
-        internal fun availableFor(debugBuild: Boolean): List<AppEnvironment> =
-            if (debugBuild) listOf(PRODUCTION, STAGING) else listOf(PRODUCTION)
+        internal fun availableFor(debugBuild: Boolean, canSwitch: Boolean): List<AppEnvironment> = when {
+            !debugBuild -> listOf(PRODUCTION)
+            canSwitch -> listOf(PRODUCTION, STAGING)
+            else -> listOf(STAGING)
+        }
 
         /** The remembered server, if this build may use it; anything else (an old key, staging in release) is null. */
         fun fromKey(key: String?): AppEnvironment? = available.firstOrNull { it.key == key }

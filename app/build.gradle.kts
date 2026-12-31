@@ -51,6 +51,9 @@ val stagingBaseUrl: String = setting("STAGING_BASE_URL") ?: "https://kaisarnajar
  */
 val appVersionCode: Int = (findProperty("versionCode") as String?)?.toIntOrNull() ?: 2
 
+/** `-PstagingOnly`: a debug build for QA testers that stays on staging, with no way to switch to production. */
+val stagingOnly: Boolean = hasProperty("stagingOnly")
+
 android {
     namespace = "com.darsequran.academy"
     compileSdk = 37
@@ -75,13 +78,14 @@ android {
     }
 
     // Two builds. debug: for the developer only, never shared; starts on staging and can switch to production in
-    // Account → Server. release: the published app, always on production; it doesn't even contain the staging URL.
+    // Account → Server (unless built with -PstagingOnly). release: the published app, always on production; it doesn't even contain the staging URL.
     buildTypes {
         debug {
             applicationIdSuffix = ".debug"
             buildConfigField("String", "STAGING_BASE_URL", "\"$stagingBaseUrl\"")
             buildConfigField("String", "STAGING_GOOGLE_WEB_CLIENT_ID", "\"$stagingGoogleWebClientId\"")
-            resValue("string", "app_name", "DQA (Debug)")
+            buildConfigField("boolean", "SERVER_SWITCH", "${!stagingOnly}")
+            resValue("string", "app_name", if (stagingOnly) "DQA (QA)" else "DQA (Debug)")
             firebaseAppDistribution { distributionSettings(firebaseDebugAppId) }
         }
         release {
@@ -89,6 +93,7 @@ android {
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
             buildConfigField("String", "STAGING_BASE_URL", "\"\"")
+            buildConfigField("boolean", "SERVER_SWITCH", "false")
             buildConfigField("String", "STAGING_GOOGLE_WEB_CLIENT_ID", "\"\"")
             resValue("string", "app_name", "DQA")
             // Only the upload key signs it: checkReleaseSigning stops it without one.

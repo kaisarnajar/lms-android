@@ -80,6 +80,9 @@ There are two builds, which can be installed side by side:
 The debug build starts on staging. Switch servers in **Account → Server** (or tap the STAGING strip); you stay signed
 in separately on each. The release build has no switch and doesn't even contain the staging URL.
 
+For QA testers, `./gradlew :app:assembleDebug -PstagingOnly` makes a debug build named "DQA (QA)" that stays on staging,
+with no way to switch. It has the debug build's `applicationId`, so on a phone one replaces the other.
+
 Test on **staging**: never test against production. While on staging, the app shows an orange STAGING strip at the
 top. There is no local-server setup.
 

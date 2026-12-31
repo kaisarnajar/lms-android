@@ -183,7 +183,7 @@ fun AppRoot() {
             Column(Modifier.fillMaxSize()) {
                 if (env != AppEnvironment.PRODUCTION) {
                     HeroUnderStatusBar()
-                    EnvironmentStrip(env) { nav.navigate(ServerRoute) }
+                    EnvironmentStrip(env, if (BuildConfig.SERVER_SWITCH) ({ nav.navigate(ServerRoute) }) else null)
                 }
                 Box(Modifier.weight(1f).then(if (env != AppEnvironment.PRODUCTION) Modifier.consumeWindowInsets(WindowInsets.statusBars) else Modifier)) {
                     AppContent(nav, shell)
@@ -328,7 +328,7 @@ private fun AppContent(nav: NavHostController, shell: Shell) {
                         onDeleteAccount = { nav.navigate(DeleteAccountRoute) }, onContact = { nav.navigate(ContactRoute) }, onAbout = { nav.navigate(AboutRoute) },
                         onFaq = { nav.navigate(FaqRoute) },
                         // Only the debug build can switch servers; the release build has just production.
-                        onServer = if (BuildConfig.DEBUG) ({ nav.navigate(ServerRoute) }) else null,
+                        onServer = if (BuildConfig.SERVER_SWITCH) ({ nav.navigate(ServerRoute) }) else null,
                     )
                 }
 
@@ -427,7 +427,7 @@ private fun AppContent(nav: NavHostController, shell: Shell) {
                 composable<ChangePasswordRoute> { ChangePasswordScreen(nav::popBackStack) }
                 composable<DeleteAccountRoute> { DeleteAccountScreen(nav::popBackStack) { nav.switchTab(HomeTab) } }
                 composable<ContactRoute> { ContactScreen(nav::popBackStack) }
-                if (BuildConfig.DEBUG) composable<ServerRoute> { ServerScreen(nav::popBackStack) }
+                if (BuildConfig.SERVER_SWITCH) composable<ServerRoute> { ServerScreen(nav::popBackStack) }
                 composable<AboutRoute> {
                     AboutScreen(
                         nav::popBackStack,
