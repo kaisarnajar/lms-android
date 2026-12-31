@@ -30,9 +30,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -101,31 +104,42 @@ private fun Assurance(text: String) {
     }
 }
 
-/** The hero's bilingual card: the hadith the academy is built on, on ivory in both colour schemes. */
+// Emerald in both colour schemes, as on the website.
 @Composable
 private fun SeekKnowledgeCard() {
-    IvoryCard(FixedColors.ivory, Brand.goldSoft.copy(alpha = 0.45f)) {
+    val emerald = Brush.linearGradient(listOf(FixedColors.quoteCardEdge, Brand.heroMid, Brand.heroDeep))
+    BandedCard(emerald, Brand.goldSoft.copy(alpha = 0.45f), Modifier.cornerMarks(Brand.goldLight.copy(alpha = 0.25f))) {
+        val gold = Brand.goldLight
         Box(
-            Modifier.size(44.dp).clip(CircleShape).background(FixedColors.ivoryTile),
+            Modifier.size(48.dp).clip(CircleShape).background(gold.copy(alpha = 0.1f))
+                .border(1.dp, gold.copy(alpha = 0.3f), CircleShape),
             contentAlignment = Alignment.Center,
-        ) {
-            val gold = FixedColors.ivoryGold
-            Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = gold, modifier = Modifier.size(22.dp))
-        }
-        Spacer(Modifier.height(10.dp))
-        Overline("Seek knowledge", color = FixedColors.ivoryGold)
+        ) { Icon(Icons.AutoMirrored.Rounded.MenuBook, null, tint = gold, modifier = Modifier.size(22.dp)) }
+        Spacer(Modifier.height(12.dp))
+        Overline("Seek knowledge", color = gold)
         Spacer(Modifier.height(18.dp))
-        ArabicText("خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", color = Brand.onGold, size = 26)
-        GoldDivider(FixedColors.ivoryGold)
+        ArabicText("خَيْرُكُمْ مَنْ تَعَلَّمَ الْقُرْآنَ وَعَلَّمَهُ", color = FixedColors.quoteCardArabic, size = 26)
+        GoldDivider(gold)
         Text(
             "“The best among you are those who learn the Quran and teach it.”",
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Normal, lineHeight = 29.sp),
-            color = FixedColors.onIvory,
+            color = Brand.onHero.copy(alpha = 0.9f),
             textAlign = TextAlign.Center,
         )
         Spacer(Modifier.height(12.dp))
-        Overline("Sahih al-Bukhari · 5027", color = FixedColors.onIvoryMuted)
+        Overline("Sahih al-Bukhari · 5027", color = gold.copy(alpha = 0.7f))
     }
+}
+
+private fun Modifier.cornerMarks(color: Color) = drawBehind {
+    val inset = 14.dp.toPx()
+    val arm = 26.dp.toPx()
+    val stroke = 1.dp.toPx()
+    val end = Offset(size.width - inset, size.height - inset)
+    drawLine(color, Offset(inset, inset), Offset(inset + arm, inset), stroke)
+    drawLine(color, Offset(inset, inset), Offset(inset, inset + arm), stroke)
+    drawLine(color, end, Offset(end.x - arm, end.y), stroke)
+    drawLine(color, end, Offset(end.x, end.y - arm), stroke)
 }
 
 /** The website's "Daily wisdom": the verse or hadith of the day on a raised card with a gold band. */
@@ -136,7 +150,7 @@ fun InspirationCard(inspiration: Inspiration, modifier: Modifier = Modifier) {
         Spacer(Modifier.height(6.dp))
         Text("A moment of reflection", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(16.dp))
-        IvoryCard(MaterialTheme.colorScheme.surfaceContainerLowest, Brand.gold.copy(alpha = 0.25f)) {
+        BandedCard(SolidColor(MaterialTheme.colorScheme.surfaceContainerLowest), Brand.gold.copy(alpha = 0.25f)) {
             Overline(
                 if (inspiration.kind == "HADITH") "Hadith of the day" else "Verse of the day",
                 modifier = Modifier.clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer)
@@ -161,15 +175,16 @@ fun InspirationCard(inspiration: Inspiration, modifier: Modifier = Modifier) {
 
 /** A large rounded card with the website's gold band along its top edge. */
 @Composable
-private fun IvoryCard(
-    color: Color,
+private fun BandedCard(
+    fill: Brush,
     outline: Color,
+    modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(24.dp)
     val gold = Brand.goldSoft
     val band = Brush.horizontalGradient(listOf(gold.copy(alpha = 0.3f), gold, gold.copy(alpha = 0.3f)))
-    Column(Modifier.fillMaxWidth().clip(shape).background(color).border(1.dp, outline, shape)) {
+    Column(Modifier.fillMaxWidth().clip(shape).background(fill).border(1.dp, outline, shape).then(modifier)) {
         Box(Modifier.fillMaxWidth().height(5.dp).background(band))
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 22.dp),

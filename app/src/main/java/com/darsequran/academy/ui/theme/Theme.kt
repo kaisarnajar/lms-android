@@ -226,13 +226,11 @@ fun HeroUnderStatusBar() {
     }
 }
 
-/** Colours that are the same in both schemes: the hero's ivory card, the experience band and WhatsApp's green. */
+/** Colours that are the same in both schemes: the hero's quote card, the logo's tile, the experience band, WhatsApp. */
 object FixedColors {
     val ivory = Color(0xFFFFFDF8)
-    val ivoryTile = Color(0xFFF1EAD8)
-    val onIvory = Color(0xFF18251F)
-    val onIvoryMuted = Color(0xFF59665F)
-    val ivoryGold = Color(0xFF96700F)
+    val quoteCardEdge = Color(0xFF0F5A43)
+    val quoteCardArabic = Color(0xFFF6E7BD)
     val bandEdge = Color(0xFFB78A2A)
     val whatsApp = Color(0xFF25D366)
 
