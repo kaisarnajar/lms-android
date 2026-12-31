@@ -25,7 +25,7 @@ fun setting(name: String): String? = localProperties.getProperty(name) ?: System
 val googleWebClientId: String = setting("GOOGLE_WEB_CLIENT_ID")
     ?: "156904977397-nc04f3tl3nm1stmkfdb7gseped2g402g.apps.googleusercontent.com"
 val stagingGoogleWebClientId: String = setting("STAGING_GOOGLE_WEB_CLIENT_ID")
-    ?: "50753218757-d3h0bm0bp49am63jgdkkk89im835rjgg.apps.googleusercontent.com"
+    ?: "968274842614-m9rrh3ul4guu245qlpl00jr1gcdm0qjr.apps.googleusercontent.com"
 
 /** The upload key that signs release builds. Never committed: see README "Release builds". */
 val releaseSigning = listOf("RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD")
@@ -43,7 +43,7 @@ val firebaseServiceAccountFile: String? = setting("FIREBASE_SERVICE_ACCOUNT_FILE
 val firebaseTesterGroups: String? = setting("FIREBASE_TESTER_GROUPS")
 
 /** The staging copy of the website, which only the debug build can switch to. */
-val stagingBaseUrl: String = setting("STAGING_BASE_URL") ?: "https://staging-learning-management-system-teal-ten.vercel.app"
+val stagingBaseUrl: String = setting("STAGING_BASE_URL") ?: "https://kaisarnajar-lms-web.vercel.app"
 
 /**
  * The version code of this build: `-PversionCode=…` (a release pipeline passes an increasing number), else the last
