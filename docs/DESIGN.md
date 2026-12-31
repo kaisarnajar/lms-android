@@ -78,7 +78,8 @@ the December 2026 redesign). The values live in `ui/theme/Theme.kt`.
 Primary buttons are **solid emerald with white text**. Gold buttons
 (`heroButtonColors`) are only for emerald heroes; `GoldOutlineButton` is the
 quieter second action. `FixedColors` holds the few colours that do not change
-with the scheme (the hero's ivory card, course pictures, WhatsApp's green).
+with the scheme (the hero's quote card, the logo's ivory tile, course pictures,
+WhatsApp's green).
 
 ### Type
 
@@ -87,7 +88,8 @@ with the scheme (the hero's ivory card, course pictures, WhatsApp's green).
 | Headings and card titles | **Source Serif 4** (semibold) | the website's headings |
 | Section headers | small gold capitals over a serif title, last word gold | the website's `section-kicker` and SplitSectionTitle |
 | Body / UI | **Poppins** | the website's body face |
-| Arabic (verses, hadith, Urdu titles) | **Amiri** | classical Naskh, excellent diacritics |
+| Verses, hadith and the Arabic in articles | **Indo-Pak Nastaleeq** | the script of South Asian Qurans, as on the website |
+| Other Arabic and Urdu | **Amiri** | classical Naskh, excellent diacritics |
 
 Fonts are bundled in `res/font` (see FONTS.md). Poppins Bold is not bundled,
 so bold maps to SemiBold.
@@ -104,6 +106,8 @@ so bold maps to SemiBold.
 
 - **Emerald hero** on Home, course detail, Account and sign-in: a faint pattern
   of crosses, a gold kicker, a white serif title and a gold hairline at its foot.
+- **Seek knowledge** card in the visitor's hero: the hadith in ivory and gold on
+  deep emerald, a gold band along the top and thin gold corner brackets.
 - **Daily wisdom** card: a gold band along the top, the Arabic centred with
   generous line height, a line-diamond-line divider, the translation in serif,
   the reference in small capitals.
@@ -168,9 +172,21 @@ Profile header (photo, name, registration number, e-mail), then grouped lists:
 (orders), *Settings* (edit profile, change password, theme), *Academy* (contact,
 about, questions & answers, privacy, terms), *Danger zone* (sign out, delete account).
 
+### About
+The website's page: the leaders on their own cards (photo, role pill, what they do
+now), then the supervising scholars and the executive committee, each with a
+photo or gold initials.
+
+### Site analytics (Admin and Developer)
+Opened from *System Settings* on the dashboard. Pills for the last 7, 28 or 90 days,
+four figures, then **Most visited pages**, **Visitors** and **Country and device**.
+Tapping a signed-in visitor adds the pages they viewed, with "Clear visitor filter".
+Without Google Analytics on the server, the page says it is not connected.
+
 ### Readers
 Blog post and fatwa answer render the sanitised HTML in native text with the
-serif face; images in a gallery. A fatwa shows the question and, with a gold edge,
+serif face; images in a gallery. In a blog post a whole Arabic paragraph is set large
+and Arabic inside a sentence slightly larger than it; Urdu is left alone. A fatwa shows the question and, with a gold edge,
 the answer on separate cards.
 
 ## 6. Architecture
