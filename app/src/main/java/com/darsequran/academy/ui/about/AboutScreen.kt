@@ -19,24 +19,20 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.darsequran.academy.ui.common.AppCard
 import com.darsequran.academy.ui.common.ArabicText
-import com.darsequran.academy.ui.common.Avatar
 import com.darsequran.academy.ui.common.BackTopBar
 import com.darsequran.academy.ui.common.GoldOutlineButton
 import com.darsequran.academy.ui.common.HeroBox
 import com.darsequran.academy.ui.common.Overline
 import com.darsequran.academy.ui.common.PrimaryButton
 import com.darsequran.academy.ui.common.SectionHeader
-import com.darsequran.academy.ui.common.openWeb
 import com.darsequran.academy.ui.common.splitTitle
 import com.darsequran.academy.ui.courses.FactRows
 import com.darsequran.academy.ui.theme.Brand
@@ -158,38 +154,6 @@ private fun Points(points: List<String>) {
             Box(Modifier.padding(top = 8.dp).size(6.dp).clip(CircleShape).background(Brand.gold))
             Spacer(Modifier.width(10.dp))
             Text(point, style = MaterialTheme.typography.bodyMedium)
-        }
-    }
-}
-
-@Composable
-private fun Foundation() {
-    LEADERSHIP.forEach { AppCard(Modifier.fillMaxWidth()) { PersonRow(it) } }
-    AppCard(Modifier.fillMaxWidth()) {
-        Text("Guidance & Supervision", style = MaterialTheme.typography.titleLarge)
-        SUPERVISORS.forEach {
-            Spacer(Modifier.height(14.dp))
-            PersonRow(it)
-        }
-    }
-    AppCard(Modifier.fillMaxWidth()) {
-        Text("Executive Committee", style = MaterialTheme.typography.titleLarge)
-        Points(COMMITTEE)
-    }
-}
-
-@Composable
-private fun PersonRow(person: Person) {
-    val context = LocalContext.current
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Avatar(person.name, person.image, 60.dp, ring = true)
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f)) {
-            Text(person.name, style = MaterialTheme.typography.titleMedium)
-            Text(person.role, style = MaterialTheme.typography.bodySmall, color = Brand.gold)
-            person.link?.let { link ->
-                TextButton({ openWeb(context, link) }, contentPadding = PaddingValues(0.dp)) { Text("LinkedIn") }
-            }
         }
     }
 }

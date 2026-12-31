@@ -91,15 +91,35 @@ internal val INITIATIVES = listOf(
     ),
 )
 
-/** Someone on the About page; [image] is the website's path of their picture. */
-internal data class Person(val name: String, val role: String, val image: String, val link: String? = null)
+internal data class Leader(
+    val name: String,
+    val role: String,
+    val current: String,
+    val image: String,
+    val links: List<Pair<String, String>> = emptyList(),
+)
 
 internal val LEADERSHIP = listOf(
-    Person("Talib Ul Islam", "Founder", "/team/talib-ul-islam.jpg"),
-    Person(
-        "Kaisar Ahmad Najar", "Chief Technology Officer (CTO)", "/team/kaisar-ahmad-najar.jpg",
-        link = "https://www.linkedin.com/in/kaisarnajar/",
+    Leader(
+        "Talib Ul Islam", "Founder & Executive Director",
+        "Pursuing B.Sc. (Hons.) Geology at Cluster University Srinagar", "/team/talib-ul-islam.jpg",
     ),
+    Leader(
+        "Kaisar Ahmad Najar", "Chief Technology Officer", "Senior Software Engineer @ Lenskart",
+        "/team/kaisar-ahmad-najar.jpg",
+        links = listOf(
+            "LinkedIn" to "https://www.linkedin.com/in/kaisarnajar/",
+            "Email" to "mailto:kaisarnajar11114@gmail.com",
+        ),
+    ),
+)
+
+// `image` is the website's path of their picture; `initials` stand in without one.
+internal data class Person(
+    val name: String,
+    val role: String? = null,
+    val image: String? = null,
+    val initials: String = "",
 )
 
 internal val SUPERVISORS = listOf(
@@ -121,14 +141,13 @@ internal val SUPERVISORS = listOf(
 )
 
 internal val COMMITTEE = listOf(
-    "Rayees Ah Magray",
-    "Huzaif-ul-Riyaz",
-    "Moazim Riyaz",
-    "Hafiz Abdul Basit",
-    "Mufti Shakeel Ah Qasmi",
-    "Mufti Adil Ahmad Jamie",
-    "Mufti Asif Ah Qasmi",
-    "Many other well-wishers",
+    Person("Rayees Ah Magray", image = "/team/rayees-ah-magray.jpg", initials = "RM"),
+    Person("Huzaif-ul-Riyaz", initials = "HR"),
+    Person("Moazim Riyaz", initials = "MR"),
+    Person("Hafiz Abdul Basit", initials = "AB"),
+    Person("Mufti Shakeel Ah Qasmi", image = "/team/mufti-shakeel-ah-qasmi.jpg", initials = "SQ"),
+    Person("Mufti Adil Ahmad Jamie", initials = "AJ"),
+    Person("Mufti Asif Ah Qasmi", initials = "AQ"),
 )
 
 internal val VALUES = listOf(
