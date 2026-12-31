@@ -186,7 +186,7 @@ fun BlogPostScreen(id: String, onBack: () -> Unit) {
                                 Text(rememberPlainText(it), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Spacer(Modifier.height(12.dp))
                             }
-                            HtmlText(post.body, serif = true)
+                            HtmlText(post.body, serif = true, indoPakArabic = true)
                         }
                     }
                 }

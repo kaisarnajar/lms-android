@@ -445,14 +445,17 @@ private val LARGE_AVATAR = 56.dp
 
 /** Sanitised server HTML (blog bodies, fatwa answers) as native text with tappable links. */
 @Composable
-fun HtmlText(html: String, modifier: Modifier = Modifier, serif: Boolean = false) {
+fun HtmlText(html: String, modifier: Modifier = Modifier, serif: Boolean = false, indoPakArabic: Boolean = false) {
     val color = MaterialTheme.colorScheme.onSurface.toArgb()
     val link = MaterialTheme.colorScheme.primary.toArgb()
     val context = LocalContext.current
     val openLink = LocalOpenLink.current ?: { href: String -> openWeb(context, href) }
     val currentOpen by rememberUpdatedState(openLink)
     // Parsed once per text, not on every recomposition (not on every redraw of the screen around it).
-    val text = remember(html) { renderHtml(html) { href -> currentOpen(href) } }
+    val text = remember(html) {
+        val rendered = renderHtml(html) { href -> currentOpen(href) }
+        if (indoPakArabic) withIndoPakArabic(rendered, context) else rendered
+    }
     AndroidView(
         modifier = modifier,
         factory = { ctx ->
